@@ -43,6 +43,7 @@ M_verbs_undo_not_ours='este commit no lo hizo el sistema — no se deshará. Los
 M_verbs_undo_busy='los archivos de este punto de guardado tienen cambios sin guardar — guárdalos o reviértelos, si no, el deshacer no tiene con qué fusionarse'
 M_verbs_undo_done='deshecho: {subject}'
 M_verbs_undo_done_hint='se añadió un commit inverso; el deshacer también se puede deshacer'
+M_verbs_undo_merge_note='git recuerda esta fusión: fusionar de nuevo la misma rama solo traerá sus commits más nuevos. Para recuperar el trabajo: fraim undo {sha}'
 M_verbs_undo_conflict='no se pudo deshacer: los cambios se solapan con otros posteriores. No se tocó nada.'
 
 M_verbs_restore_usage='hace falta una lista de rutas: fraim restore RUTA... (no existe «todo»)'

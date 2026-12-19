@@ -290,8 +290,9 @@ verb_undo() {
     git -C "$_root" cat-file -e "$_ref^{commit}" 2>/dev/null || die "$(t verbs_undo_no_commit ref="$_ref")"
 
     # Ours or not. We do not undo what we did not do — in someone else's repository that
-    # is the difference between a tool and an accident.
-    git -C "$_root" log -1 --format=%B "$_ref" 2>/dev/null | grep -q '^fraim: ' ||
+    # is the difference between a tool and an accident. A merge is the exception: it may be
+    # made by a button on the host or in a desktop program, and it was named by its hash.
+    br_has "$_root" "$_ref^2" || git -C "$_root" log -1 --format=%B "$_ref" 2>/dev/null | grep -q '^fraim: ' ||
         die "$(t verbs_undo_not_ours)"
 
     # Only the files this commit touched have to be settled. The rest of the tree is the
@@ -308,17 +309,16 @@ verb_undo() {
     fi
 
     _subj=$(git -C "$_root" log -1 --format=%s "$_ref")
-    # A merge commit has to say which side to keep. Ours are made by the fleet's trunk
-    # write (`dispatch accept`), and there the first parent is the trunk as it stood — so
-    # -m 1 undoes exactly the build that was merged in. Without this, undoing a trunk write
-    # died with "the changes overlapped", which is the wrong sentence for "this is a merge".
-    _mflag=
-    [ "$(git -C "$_root" rev-list --parents -n 1 "$_ref" 2>/dev/null | wc -w)" -gt 2 ] && _mflag='-m 1'
-    if git -C "$_root" revert --no-edit $_mflag "$_ref" >/dev/null 2>&1; then
+    # A merge commit has to say which side to keep: the first parent is the branch as it
+    # stood, so `-m 1` takes out exactly what was merged in (merge_revert). The counter-commit
+    # carries our trailer, or the promise below — «the undo can be undone» — would be false.
+    if merge_revert "$_root" "$_ref"; then
         ok "$(t verbs_undo_done subject="$_subj")"
         dim "  $(t verbs_undo_done_hint)"
+        if br_has "$_root" "$_ref^2"; then
+            warn "$(t verbs_undo_merge_note sha="$(git -C "$_root" rev-parse --short HEAD)")"
+        fi
     else
-        git -C "$_root" revert --abort >/dev/null 2>&1 || true
         die "$(t verbs_undo_conflict)"
     fi
 }
@@ -406,6 +406,7 @@ verb_decide() {
     _root=$1; _title=$2; _supersedes=${3:-}
     _file="$_root/DECISIONS.md"
     [ -f "$_file" ] || die "$(t verbs_decide_no_file)"
+    merge_refuse_markers "$_file"
     [ -n "$_title" ] || die "$(t verbs_decide_no_title)"
 
     _body=$(verb_read_body) ||
@@ -494,6 +495,7 @@ verb_pitfall() {
     _file="$_root/CONVENTIONS.md"
     _head='## Known Pitfalls / Lessons'
     [ -f "$_file" ] || die "$(t verbs_pitfall_no_file)"
+    merge_refuse_markers "$_file"
     grep -q "^$_head\$" "$_file" || die "$(t verbs_pitfall_no_section section="$_head")"
 
     if [ $# -gt 0 ]; then

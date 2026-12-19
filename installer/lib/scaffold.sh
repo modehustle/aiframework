@@ -106,6 +106,14 @@ scaffold_run() {
         scaffold_gitignore_extend "$_root" || return 1
     fi
 
+    # How git merges the foundation travels with the project; the program that does it is
+    # set up once per machine, by `fraim init`.
+    if merge_attributes_install "$_root"; then
+        ok ".gitattributes"
+    else
+        dim "  $(t scaf_exists path=.gitattributes)"
+    fi
+
     # Empty directories git will not carry on its own.
     mkdir -p "$_root/ai/tasks" "$_root/ai/backlog" "$_root/ai/archive" "$_root/ai/investigations"
     for _d in tasks backlog archive investigations; do
@@ -156,7 +164,7 @@ scaffold_run() {
     # commit" false on the very first command a project runs.
     verb_commit "$_root" scaffold "lay down the foundation" \
         README.md ARCHITECTURE.md CONVENTIONS.md DECISIONS.md \
-        AGENTS.md CLAUDE.md .gitignore ai
+        AGENTS.md CLAUDE.md .gitignore .gitattributes ai
 
     say ""
     if [ "$_skipped" -eq 0 ]; then

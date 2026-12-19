@@ -11,6 +11,7 @@
     { "name": "investigate", "file": "procedures/investigate.md", "tier": "strong", "order": 8, "description": "Investigate one unclear thing (a bug, a mechanism, a feasibility question) read-only under a strict hypothesis discipline — produce a durable finding for the next working session, never fix code here" },
     { "name": "prune", "file": "procedures/prune.md", "tier": "strong", "order": 9, "description": "Reconcile the foundation files against ground truth (code + running stack), proposing diffs for human approval — never an autonomous rewrite" },
     { "name": "orient", "file": "procedures/orient.md", "tier": "any", "order": 10, "description": "Re-enter a project after a break — load the foundation and report current state and the next move" },
-    { "name": "onboard", "file": "procedures/onboard.md", "tier": "strong", "order": 11, "description": "Bring an EXISTING project or a STACK already running under the system — derive the foundation from reality, ratify it with the human, never redesign or reorganize" }
+    { "name": "onboard", "file": "procedures/onboard.md", "tier": "strong", "order": 11, "description": "Bring an EXISTING project or a STACK already running under the system — derive the foundation from reality, ratify it with the human, never redesign or reorganize" },
+    { "name": "land", "file": "procedures/land.md", "tier": "capable", "order": 12, "description": "When the human wants a branch merged, all open branches merged, or a pull request prepared: show what is open, bring the branch up to date, resolve conflicts by meaning, land one branch at a time behind the project's check, and take to the human only what the two sides truly disagree on" }
   ]
 }

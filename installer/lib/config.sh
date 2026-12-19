@@ -33,6 +33,7 @@ unpushed_threshold|5|watchman|int
 check_parallel|on|watchman|on/off
 abandon_after_days|30|watchman|int
 commit_verbs|on|saving|on/off
+trunk||saving|text
 build_check||fleet|text
 check_dirty|on|expert|on/off
 check_investigations|on|expert|on/off

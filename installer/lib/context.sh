@@ -31,6 +31,7 @@ without being asked. `DECISIONS.md` is append-only. A stale foundation is a bug.
 | the human asks to take a task from the board | `/run-task` |
 | the human asks what is on the board / in the backlog | `fraim tasks` / `fraim backlog` |
 | two or more subagents will write code at once: several board tasks, or parallel work | `/conductor` |
+| the human asks to merge a branch or all open branches, or to prepare a pull request | `/land` |
 | where is this bug / is X even feasible | `/investigate` |
 | the documents drifted from the code | `/prune` |
 | returning to a project after a break | `/orient` |

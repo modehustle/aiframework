@@ -13,6 +13,14 @@ M_wm_remote_none='リモートのコピーがありません。プロジェク�
 M_wm_remote_never='コピーのアドレスは設定されていますが、まだ何も送られていません'
 M_wm_remote_unpushed_other='リモートのコピーに送られていないセーブポイントが {n} 個あります'
 
+M_wm_busy='{op} が完了していません。未解決のファイル: {n}'
+M_wm_act_busy='解決してから fraim commit'
+M_wm_markers='衝突マーカーが残っています:{files}'
+M_wm_detached='どのブランチ上でもありません。新しい保存ポイントは次の切り替えで失われます'
+M_wm_branch='ブランチ {branch}: 独自のコミット {n}、{trunk} より {m} 遅れ'
+M_wm_trunk_behind_other='ホスト上の {branch} に、ここにないコミットが {n} 件あります'
+M_wm_unreviewed_other='両側の決定を含み、誰も比較していないマージが {n} 件あります'
+
 M_wm_dirty_other='最後のセーブポイント以降に、基盤と ai/ のファイルが {n} 個変更されています'
 
 M_wm_worktrees_other='並列のチェックアウト {n} 個: {names}'

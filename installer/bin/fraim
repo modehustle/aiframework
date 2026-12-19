@@ -46,6 +46,7 @@ FRAIM_LOCALE_DIR=${FRAIM_LOCALE_DIR:-$(cd -- "$_libdir/../locale" 2>/dev/null &&
 . "$_libdir/publish.sh"
 . "$_libdir/update.sh"
 . "$_libdir/dispatch.sh"
+. "$_libdir/merge.sh"
 . "$_libdir/menu.sh"
 
 usage() {
@@ -119,6 +120,13 @@ cmd_init() {
         if context_install "$_cwd/AGENTS.md" context_project_block; then
             dim "    $(t cli_context_block path="$_cwd/AGENTS.md")"
         fi
+    fi
+
+    # The foundation merges by entry in every project on this machine, whoever runs the merge.
+    if merge_driver_install; then
+        dim "    $(t cli_init_merge_driver)"
+    else
+        warn "$(t cli_init_merge_driver_failed)"
     fi
 
     claude_permission_hint
@@ -386,6 +394,9 @@ cmd_doctor() {
         _f=$(fraim_procedure_file "$_n")
         printf '  %-16s %-8s %s\n' "$_n" "$(fm_get "$_f" tier)" "procedures/$_n.md"
     done
+    say ""
+
+    if merge_driver_ready; then ok "$(t cli_init_merge_driver)"; else warn "$(t cli_doc_no_merge_driver)"; fi
     say ""
 
     say "${C_BLD}$(t cli_doc_harnesses)${C_OFF}"
@@ -680,6 +691,9 @@ cmd_publish() {
             synced)
                 ok "$(t cli_pub_synced url="$_have")"
                 exit 0 ;;
+            stale)
+                warn "$(t cli_pub_stale n="$(git -C "$_root" rev-list --count "HEAD..$PUB_HOST_SHA" 2>/dev/null)")"
+                exit 1 ;;
             diverged)
                 publish_refuse_diverged "$_root" "$_have" "$_branch"
                 exit 2 ;;
@@ -987,6 +1001,7 @@ cmd_commit() {
         fi
         set -- "$@" "$_rel"
     done
+    merge_commit_guard "$_root" "$@"
     lang_check_commit "$_root" "$@"
     fnd_lock "$_root"
     VERB_COMMITTED=0
@@ -995,6 +1010,12 @@ cmd_commit() {
         dim "  $(t cli_commit_nothing)"
     fi
 }
+# Branches (merge.sh). Run by the agent on the human's word; `merge-file` is run by git.
+cmd_branches() { verb_branches "$(verb_root)"; }
+cmd_sync()     { verb_sync "$(verb_root)"; }
+cmd_land()     { verb_land "$(verb_root)" "$@"; }
+cmd_review()   { verb_review "$(verb_root)" "$@"; }
+cmd_merge_file() { [ $# -ge 4 ] || return 3; merge_file "$@"; }
 cmd_prune_mark() { verb_prune_mark "$(verb_root)"; }
 cmd_stack_passport() { verb_stack_passport "$(pwd -P)"; }
 cmd_undo() {
@@ -1211,6 +1232,11 @@ case $_cmd in
     investigate-seal) cmd_investigate_seal "$@" ;;
     commit)        cmd_commit "$@" ;;
     undo)          cmd_undo "$@" ;;
+    branches)      cmd_branches "$@" ;;
+    sync)          cmd_sync "$@" ;;
+    land)          cmd_land "$@" ;;
+    review)        cmd_review "$@" ;;
+    merge-file)    cmd_merge_file "$@" ;;
     restore)       cmd_restore "$@" ;;
     prune-mark)    cmd_prune_mark "$@" ;;
     stack-passport) cmd_stack_passport "$@" ;;

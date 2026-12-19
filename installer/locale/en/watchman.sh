@@ -16,6 +16,16 @@ M_wm_remote_never='a copy address is set, but nothing has ever gone there'
 M_wm_remote_unpushed_one='{n} save point has not gone to the remote copy'
 M_wm_remote_unpushed_other='{n} save points have not gone to the remote copy'
 
+M_wm_busy='a {op} is not finished, unresolved files: {n}'
+M_wm_act_busy='resolve, then fraim commit'
+M_wm_markers='conflict markers were left in:{files}'
+M_wm_detached='not on a branch — new save points get lost at the next switch'
+M_wm_branch='branch {branch}: {n} commits of its own, behind {trunk} by {m}'
+M_wm_trunk_behind_one='the copy of {branch} on the host has {n} commit that is not here'
+M_wm_unreviewed_one='{n} merge brought decisions from both sides that nobody compared'
+M_wm_trunk_behind_other='the copy of {branch} on the host has {n} commits that are not here'
+M_wm_unreviewed_other='{n} merges brought decisions from both sides that nobody compared'
+
 M_wm_dirty_one='{n} file of the foundation and ai/ changed since the last save point'
 M_wm_dirty_other='{n} files of the foundation and ai/ changed since the last save point'
 

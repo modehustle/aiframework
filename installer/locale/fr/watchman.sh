@@ -16,6 +16,16 @@ M_wm_remote_never='une adresse de copie est définie, mais rien n'\''y est jamai
 M_wm_remote_unpushed_one='{n} point de sauvegarde n'\''est pas parti vers la copie distante'
 M_wm_remote_unpushed_other='{n} points de sauvegarde ne sont pas partis vers la copie distante'
 
+M_wm_busy='un {op} n'\''est pas terminé, fichiers non résolus : {n}'
+M_wm_act_busy='résoudre, puis fraim commit'
+M_wm_markers='des marqueurs de conflit sont restés dans :{files}'
+M_wm_detached='hors de toute branche : les nouveaux points de sauvegarde seront perdus au prochain changement'
+M_wm_branch='branche {branch} : {n} commits propres, {m} de retard sur {trunk}'
+M_wm_trunk_behind_one='la copie de {branch} sur l'\''hôte a {n} commit absent ici'
+M_wm_unreviewed_one='{n} fusion a apporté des décisions des deux côtés que personne n'\''a comparées'
+M_wm_trunk_behind_other='la copie de {branch} sur l'\''hôte a {n} commits absents ici'
+M_wm_unreviewed_other='{n} fusions ont apporté des décisions des deux côtés que personne n'\''a comparées'
+
 M_wm_dirty_one='{n} fichier du socle et de ai/ modifié depuis le dernier point de sauvegarde'
 M_wm_dirty_other='{n} fichiers du socle et de ai/ modifiés depuis le dernier point de sauvegarde'
 

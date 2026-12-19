@@ -43,6 +43,7 @@ M_verbs_undo_not_ours='este commit não foi feito pelo sistema — não será de
 M_verbs_undo_busy='os arquivos deste ponto de salvamento estão alterados e não salvos — salve ou reverta-os, senão o desfazer não tem com o que se combinar'
 M_verbs_undo_done='desfeito: {subject}'
 M_verbs_undo_done_hint='um commit inverso foi adicionado; o desfazer também pode ser desfeito'
+M_verbs_undo_merge_note='o git lembra desta mesclagem: mesclar de novo a mesma branch traria só os commits mais novos. Para trazer o trabalho de volta: fraim undo {sha}'
 M_verbs_undo_conflict='não foi possível desfazer: as mudanças se sobrepõem a outras mais recentes. Nada foi alterado.'
 
 M_verbs_restore_usage='é preciso uma lista de caminhos: fraim restore PATH... (não existe «tudo»)'

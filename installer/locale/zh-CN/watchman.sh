@@ -13,6 +13,14 @@ M_wm_remote_none='没有远程副本——项目只存在于这台机器上'
 M_wm_remote_never='已设置副本地址——但从未推送过任何内容'
 M_wm_remote_unpushed_other='{n} 个保存点尚未推送到远程副本'
 
+M_wm_busy='有未完成的 {op}，未解决的文件：{n}'
+M_wm_act_busy='解决后执行 fraim commit'
+M_wm_markers='以下文件中残留冲突标记：{files}'
+M_wm_detached='当前不在任何分支上——新的保存点会在下次切换时丢失'
+M_wm_branch='分支 {branch}：自有提交 {n} 个，落后 {trunk} {m} 个'
+M_wm_trunk_behind_other='远端的 {branch} 有 {n} 个这里没有的提交'
+M_wm_unreviewed_other='{n} 次合并带来了双方的决定，但没有人比较过'
+
 M_wm_dirty_other='基础文档和 ai/ 中有 {n} 个文件在上个保存点之后被改动'
 
 M_wm_worktrees_other='{n} 个并行检出——{names}'

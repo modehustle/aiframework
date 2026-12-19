@@ -16,6 +16,16 @@ M_wm_remote_never='há um endereço de cópia definido, mas nada foi enviado par
 M_wm_remote_unpushed_one='{n} ponto de salvamento não foi para a cópia remota'
 M_wm_remote_unpushed_other='{n} pontos de salvamento não foram para a cópia remota'
 
+M_wm_busy='há um {op} não concluído, arquivos não resolvidos: {n}'
+M_wm_act_busy='resolva e depois fraim commit'
+M_wm_markers='restaram marcas de conflito em:{files}'
+M_wm_detached='fora de uma branch: novos pontos de salvamento se perdem na próxima troca'
+M_wm_branch='branch {branch}: {n} commits próprios, {m} atrás de {trunk}'
+M_wm_trunk_behind_one='a cópia de {branch} no host tem {n} commit que não está aqui'
+M_wm_unreviewed_one='{n} mesclagem trouxe decisões dos dois lados que ninguém comparou'
+M_wm_trunk_behind_other='a cópia de {branch} no host tem {n} commits que não estão aqui'
+M_wm_unreviewed_other='{n} mesclagens trouxeram decisões dos dois lados que ninguém comparou'
+
 M_wm_dirty_one='{n} arquivo da fundação e de ai/ mudou desde o último ponto de salvamento'
 M_wm_dirty_other='{n} arquivos da fundação e de ai/ mudaram desde o último ponto de salvamento'
 

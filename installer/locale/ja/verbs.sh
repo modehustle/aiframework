@@ -43,6 +43,7 @@ M_verbs_undo_not_ours='このコミットはシステムが作ったものでは
 M_verbs_undo_busy='このセーブポイントのファイルが変更されたまま未保存です。保存するか元に戻してください。そうしないと取り消しをマージできません'
 M_verbs_undo_done='取り消しました: {subject}'
 M_verbs_undo_done_hint='打ち消しのコミットを追加しました。この取り消しも取り消せます'
+M_verbs_undo_merge_note='git はこのマージを覚えています。同じブランチを再度マージしても新しいコミットしか入りません。作業を戻すには: fraim undo {sha}'
 M_verbs_undo_conflict='取り消せませんでした: 変更が後の変更と重なっています。何も変更していません。'
 
 M_verbs_restore_usage='パスの一覧が必要です: fraim restore PATH... (「すべて」という指定はありません)'

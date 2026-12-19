@@ -43,6 +43,7 @@ M_verbs_undo_not_ours='dieser Commit stammt nicht vom System — er wird nicht r
 M_verbs_undo_busy='die Dateien dieses Sicherungspunkts sind geändert und nicht gesichert — sichere sie oder setze sie zurück, sonst hat das Undo nichts, womit es zusammengeführt werden kann'
 M_verbs_undo_done='rückgängig gemacht: {subject}'
 M_verbs_undo_done_hint='ein Gegen-Commit wurde angelegt; auch das Undo lässt sich rückgängig machen'
+M_verbs_undo_merge_note='git merkt sich diesen Merge: Derselbe Branch brächte beim nächsten Mal nur seine neueren Commits. Arbeit zurückholen: fraim undo {sha}'
 M_verbs_undo_conflict='Rückgängigmachen nicht möglich: die Änderungen überschneiden sich mit späteren. Nichts wurde angefasst.'
 
 M_verbs_restore_usage='eine Liste von Pfaden wird benötigt: fraim restore PATH... («alles» gibt es nicht)'

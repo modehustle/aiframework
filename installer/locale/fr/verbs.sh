@@ -43,6 +43,7 @@ M_verbs_undo_not_ours='ce commit n'\''a pas été fait par le système — il ne
 M_verbs_undo_busy='les fichiers de ce point de sauvegarde sont modifiés et non sauvegardés — sauvegardez-les ou annulez-les, sinon l'\''annulation n'\''a rien avec quoi fusionner'
 M_verbs_undo_done='annulé : {subject}'
 M_verbs_undo_done_hint='un contre-commit a été ajouté ; l'\''annulation peut elle aussi être annulée'
+M_verbs_undo_merge_note='git se souvient de cette fusion : refusionner la même branche n'\''apporterait que ses commits plus récents. Pour récupérer le travail : fraim undo {sha}'
 M_verbs_undo_conflict='impossible d'\''annuler : les modifications chevauchent des modifications ultérieures. Rien n'\''a été touché.'
 
 M_verbs_restore_usage='une liste de chemins est requise : fraim restore PATH... (« tout » n'\''existe pas)'

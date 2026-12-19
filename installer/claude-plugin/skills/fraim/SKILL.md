@@ -63,6 +63,7 @@ The human talks; they do not type commands. Recognise the intent:
 | work on a specific task from the board | `/run-task` |
 | keep an open question without acting on it | `fraim backlog-new` after the human confirms / `fraim backlog` to review |
 | several tasks or projects from the board done at once, or work run in parallel | `/conductor` |
+| merge a branch, merge all open branches, or open a pull request | `/land` |
 | get back into the project after a break | `/orient` |
 | understand a behaviour nobody can explain, or check that something is feasible | `/investigate` |
 | bring the documents back in line with the code | `/prune` |
@@ -124,15 +125,19 @@ these, run it: the format, the paths, the timestamps and the commit are not your
 | changed structure, components or data flow | `fraim arch "SECTION" [--new] [--in FILE]` | rewrites one section of ARCHITECTURE.md (or CONVENTIONS.md / STACK.md); body on stdin |
 | something bit you that would trap the next change | `fraim pitfall "LINE"…` | propose the line first; write it only on the human's yes |
 | need to undo your own uncommitted edit | `fraim restore PATH…` | back to the last save point; a created file is removed |
+| your branch fell behind the trunk, or is about to be landed | `fraim sync` | merges the trunk (and the branch's copy on the host) into the branch you are on; on a conflict names the files for you to resolve |
 | open questions remain, important but not for now | `fraim backlog-new SLUG [--from WHERE]` | list them, ask; only approved ones; body on stdin: # title, ## Question, ## Why it matters |
 | finished a task taken from the board | `fraim task-seal SLUG "RESULT" [--dropped]` | closes the card into the archive with one line of outcome; a master task only on the human's word |
 | wants to know where things stand | `fraim status` | the watchman's verdict; report it, do not act on it |
 | wants to know what is planned | `fraim tasks` | open tasks, projects with progress, age of each card |
+| wants to know which branches are open | `fraim branches` | every branch with work the trunk lacks: how far, unsaved work, conflicts; whoever made it |
+| wants a branch, or all of them, merged; or a pull request | `fraim land [--pr] [BRANCH…]` | via /land; one at a time, the project's check before the trunk moves; --pr prepares the branch for a pull request |
 | wants work set aside, or a project opened | `fraim task-new SLUG --task \| --master \| --parent M [--after S] [--from Q]` | via /make-task; the kind is required; body on stdin: # title, ## What and why, ## Done when, ## Links; a project brings its subtasks in ## Subtasks |
 | says a task is really a project | `fraim task-master SLUG` | turns an open task into a master task |
 | wants to review open questions | `fraim backlog` | the backlog; a question that stops mattering → fraim backlog-drop |
 | drops an open question | `fraim backlog-drop SLUG "WHY"` | closes it into the archive with the reason |
 | a save point must be taken back | `fraim undo [HASH]` | lists the save points; undoes one with a counter-commit, never rewrites history |
+| the watchman says two sides' decisions were never compared | `fraim review [--done]` | lists them; contradictions go to the human; --done when compared |
 | starting / closing an investigation | `fraim investigate-new SLUG` | inside /investigate |
 | closing an investigation with an outcome | `fraim investigate-seal SLUG` | inside /investigate; refuses without an outcome and a cleanup report |
 | a stack was boxed | `fraim stack-passport` | inside /docker-deploy |

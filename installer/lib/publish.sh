@@ -754,6 +754,7 @@ publish_created_url() {
 #   empty        the host has not a single branch — "created, but empty"
 #   synced       our branch is there and matches HEAD
 #   behind       our branch there lags behind, or is not there at all
+#   stale        the host is simply ahead: everything here is already there
 #   diverged     the host has work that is not here
 PUB_HOST=
 PUB_HOST_SHA=
@@ -783,11 +784,16 @@ publish_host_state() {
     if [ -z "$PUB_HOST_SHA" ]; then PUB_HOST=behind; return 0; fi
     _pub_local=$(publish_head "$_pub_root")
     if [ "$PUB_HOST_SHA" = "$_pub_local" ]; then PUB_HOST=synced; return 0; fi
-    # The object from the host may not exist here at all — then there is nothing to compare
-    # against, and that is by definition divergence: there is something there not seen here.
+    # The object from the host may not exist here at all. Fetch it — that touches nothing but
+    # the memory of the host — to tell «it is simply ahead» from a real fork. What still
+    # cannot be compared counts as a fork: there is something there not seen here.
+    git -C "$_pub_root" cat-file -e "$PUB_HOST_SHA^{commit}" 2>/dev/null ||
+        git -C "$_pub_root" fetch -q origin "+refs/heads/$_pub_br:refs/remotes/origin/$_pub_br" >/dev/null 2>&1 || true
     if git -C "$_pub_root" cat-file -e "$PUB_HOST_SHA^{commit}" 2>/dev/null &&
        git -C "$_pub_root" merge-base --is-ancestor "$PUB_HOST_SHA" "$_pub_local" 2>/dev/null; then
         PUB_HOST=behind
+    elif git -C "$_pub_root" merge-base --is-ancestor "$_pub_local" "$PUB_HOST_SHA" 2>/dev/null; then
+        PUB_HOST=stale
     else
         PUB_HOST=diverged
     fi
@@ -914,13 +920,14 @@ publish_refuse_diverged() {
     printf -- '  url:     %s\n' "$_pub_url"
     printf -- '  branch:  %s\n' "$_pub_br"
     printf -- '  here:    %s\n' "$_pub_local"
-    printf -- '  remote:  %s — this commit is not here\n' "$PUB_HOST_SHA"
+    printf -- '  remote:  %s — its work is not in this branch\n' "$PUB_HOST_SHA"
     printf '\nSteps:\n'
     printf '1. Show what is there: git fetch origin, then git log --oneline HEAD..origin/%s\n' "$_pub_br"
     cat <<'BRIEF'
-2. Say in words where it came from and what each option would lose:
-   bring that work here, or send this work there.
-3. Reconcile nothing without my yes. Never suggest a force-push.
+2. Say in words where it came from and what it changes.
+3. On my yes: fraim sync — it merges that work into this branch and loses neither side.
+   Conflicts are yours to resolve; ask me where the two sides exclude each other.
+   Never suggest a force-push.
 4. Once reconciled, I run `fraim publish` — it checks against the remote itself.
 BRIEF
     publish_brief_close

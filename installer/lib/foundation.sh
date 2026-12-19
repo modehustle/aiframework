@@ -383,6 +383,7 @@ verb_arch() {
     esac
     _p="$_root/$_file"
     [ -f "$_p" ] || die "$(t fnd_err_no_file file="$_file")"
+    merge_refuse_markers "$_p"
     _body=$(verb_read_body) || die "$(t fnd_err_body_stdin section="$_sec")"
     [ -n "$(printf '%s' "$_body" | tr -d '[:space:]')" ] || die "$(t fnd_err_body_empty)"
     case $(printf '%s\n' "$_body" | fnd_body_fault) in

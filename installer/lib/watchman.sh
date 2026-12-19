@@ -178,6 +178,53 @@ wm_check_remote() {
     return 0
 }
 
+# 4d-ter. Branches. Whoever made the branch, the questions are the same: is something half
+#     merged, is this work on a branch at all, how far has the trunk gone, and did anybody
+#     compare what two sides decided. All of it from refs and files on this disk: the
+#     watchman does not ask the host, so «behind» means as of the last fetch.
+wm_check_branch() {
+    _root=$1
+    wm_is_git "$_root" && [ -n "$(git -C "$_root" rev-parse -q --verify HEAD 2>/dev/null)" ] || return 0
+
+    _wb_op=$(br_busy "$_root")
+    if [ -n "$_wb_op" ]; then
+        wm_add merge attention \
+            "$(t wm_busy op="$_wb_op" n="$(br_unresolved "$_root" | grep -c . || true)")" "$(t wm_act_busy)"
+    fi
+    # Markers that were saved are worse than an open conflict: git calls the tree clean.
+    _wb_bad=
+    for _f in ARCHITECTURE.md CONVENTIONS.md DECISIONS.md STACK.md AGENTS.md README.md; do
+        if merge_has_markers "$_root/$_f"; then _wb_bad="$_wb_bad $_f"; fi
+    done
+    [ -z "$_wb_bad" ] || wm_add markers attention "$(t wm_markers files="$_wb_bad")" "$(t wm_act_busy)"
+
+    _wb_n=$(merge_unreviewed "$_root" | grep -c . || true)
+    [ "$_wb_n" -eq 0 ] || wm_add review attention "$(tp "$_wb_n" wm_unreviewed)" "fraim review"
+
+    [ -z "$_wb_op" ] || return 0
+    _wb_cur=$(br_current "$_root")
+    if [ -z "$_wb_cur" ]; then
+        wm_add branch attention "$(t wm_detached)" "git switch -c NAME"
+        return 0
+    fi
+    _wb_t=$(br_trunk "$_root")
+    [ -n "$_wb_t" ] || return 0
+    # The trunk as we know it: the copy on the host when that is the newer one.
+    _wb_ref="refs/heads/$_wb_t"; _wb_o="refs/remotes/origin/$_wb_t"
+    if br_has "$_root" "$_wb_o" && { ! br_has "$_root" "$_wb_ref" || br_contains "$_root" "$_wb_o" "$_wb_ref"; }; then _wb_ref=$_wb_o; fi
+    br_has "$_root" "$_wb_ref" || return 0
+    _wb_m=$(br_count "$_root" "HEAD..$_wb_ref")
+    if [ "$_wb_cur" = "$_wb_t" ]; then
+        br_has "$_root" "$_wb_o" || return 0
+        _wb_m=$(br_count "$_root" "HEAD..$_wb_o")
+        [ "$_wb_m" -eq 0 ] || wm_add branch info "$(tp "$_wb_m" wm_trunk_behind branch="$_wb_t")" "fraim sync"
+        return 0
+    fi
+    _wb_act=; [ "$_wb_m" -eq 0 ] || _wb_act="fraim sync"
+    wm_add branch info "$(t wm_branch branch="$_wb_cur" trunk="$_wb_t" n="$(br_count "$_root" "$_wb_ref..HEAD")" m="$_wb_m")" "$_wb_act"
+    return 0
+}
+
 # 4e. Changed and not saved. Only the artefacts the verbs always commit themselves: if one
 #     of them is modified and uncommitted, a verb was interrupted or bypassed. Code and
 #     settings are the human's business and are deliberately not counted — a watchman that
@@ -311,6 +358,8 @@ wm_check_shape() {
         elif ! grep -qF "$CTX_BEGIN" "$_root/$_f" 2>/dev/null; then _missing="$_missing $_f$(t wm_shape_no_block)"
         fi
     done
+    # Without these lines two branches that each wrote a decision always conflict.
+    [ -z "$(merge_attributes_missing "$_root")" ] || _missing="$_missing .gitattributes"
     # Sections that CODE reads. Known Pitfalls is where `fraim pitfall` writes and what
     # /make-task 0.3 reads before planning; without it both are broken, silently.
     if [ -f "$_root/CONVENTIONS.md" ] &&
@@ -476,6 +525,7 @@ wm_run() {
     config_is_on check_shape        "$_root" && wm_check_shape "$_root"
     config_is_on check_investigations "$_root" && wm_check_investigations "$_root"
     wm_check_git "$_root"
+    wm_check_branch "$_root"
     config_threshold_on unpushed_threshold "$_root" && wm_check_remote "$_root"
     config_is_on check_dirty          "$_root" && wm_check_dirty "$_root"
     config_is_on check_parallel       "$_root" && wm_check_worktrees "$_root"

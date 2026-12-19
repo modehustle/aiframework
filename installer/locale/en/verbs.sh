@@ -43,6 +43,7 @@ M_verbs_undo_not_ours='this commit was not made by the system — it will not be
 M_verbs_undo_busy='the files of this save point are changed and not saved — save or revert them, otherwise the undo has nothing to merge with'
 M_verbs_undo_done='undone: {subject}'
 M_verbs_undo_done_hint='a counter-commit was added; the undo can be undone too'
+M_verbs_undo_merge_note='git remembers this merge: merging the same branch again would bring only its newer commits. To bring the work back: fraim undo {sha}'
 M_verbs_undo_conflict='could not undo: the changes overlap with later ones. Nothing was touched.'
 
 M_verbs_restore_usage='a list of paths is needed: fraim restore PATH... (there is no «everything»)'

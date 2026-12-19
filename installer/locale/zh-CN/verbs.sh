@@ -43,6 +43,7 @@ M_verbs_undo_not_ours='这个提交不是系统创建的——不会撤销它。
 M_verbs_undo_busy='这个保存点涉及的文件有未保存的改动——先保存或还原它们，否则撤销无法合并'
 M_verbs_undo_done='已撤销：{subject}'
 M_verbs_undo_done_hint='已添加一次反向提交；这次撤销也可以撤销'
+M_verbs_undo_merge_note='git 会记住这次合并：再次合并同一分支只会带来更新的提交。要恢复这些工作：fraim undo {sha}'
 M_verbs_undo_conflict='无法撤销：这些改动与之后的改动重叠。没有动任何东西。'
 
 M_verbs_restore_usage='需要路径列表：fraim restore PATH...（没有“全部”这一说）'

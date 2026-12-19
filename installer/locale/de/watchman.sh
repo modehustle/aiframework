@@ -16,6 +16,16 @@ M_wm_remote_never='eine Adresse für die Kopie ist gesetzt, aber dorthin ist noc
 M_wm_remote_unpushed_one='{n} Sicherungspunkt ist nicht in der entfernten Kopie'
 M_wm_remote_unpushed_other='{n} Sicherungspunkte sind nicht in der entfernten Kopie'
 
+M_wm_busy='ein {op} ist nicht abgeschlossen, ungelöste Dateien: {n}'
+M_wm_act_busy='auflösen, dann fraim commit'
+M_wm_markers='Konfliktmarker sind geblieben in:{files}'
+M_wm_detached='auf keinem Branch — neue Sicherungspunkte gehen beim nächsten Wechsel verloren'
+M_wm_branch='Branch {branch}: {n} eigene Commits, {m} hinter {trunk}'
+M_wm_trunk_behind_one='die Kopie von {branch} auf dem Host hat {n} Commit, der hier fehlt'
+M_wm_unreviewed_one='{n} Merge brachte Entscheidungen beider Seiten, die niemand verglichen hat'
+M_wm_trunk_behind_other='die Kopie von {branch} auf dem Host hat {n} Commits, die hier fehlen'
+M_wm_unreviewed_other='{n} Merges brachten Entscheidungen beider Seiten, die niemand verglichen hat'
+
 M_wm_dirty_one='{n} Datei des Fundaments und von ai/ seit dem letzten Sicherungspunkt geändert'
 M_wm_dirty_other='{n} Dateien des Fundaments und von ai/ seit dem letzten Sicherungspunkt geändert'
 

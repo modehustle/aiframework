@@ -34,15 +34,19 @@ work ;; changed what the program does ;; fraim decide "TITLE" [--supersedes "OLD
 work ;; changed structure, components or data flow ;; fraim arch "SECTION" [--new] [--in FILE] ;; arch ;; rewrites one section of ARCHITECTURE.md (or CONVENTIONS.md / STACK.md); body on stdin
 work ;; something bit you that would trap the next change ;; fraim pitfall "LINE"… ;; pitfall ;; propose the line first; write it only on the human's yes
 work ;; need to undo your own uncommitted edit ;; fraim restore PATH… ;; restore ;; back to the last save point; a created file is removed
+work ;; your branch fell behind the trunk, or is about to be landed ;; fraim sync ;; sync ;; merges the trunk (and the branch's copy on the host) into the branch you are on; on a conflict names the files for you to resolve
 end ;; open questions remain, important but not for now ;; fraim backlog-new SLUG [--from WHERE] ;; backlog_new ;; list them, ask; only approved ones; body on stdin: # title, ## Question, ## Why it matters
 end ;; finished a task taken from the board ;; fraim task-seal SLUG "RESULT" [--dropped] ;; task_seal ;; closes the card into the archive with one line of outcome; a master task only on the human's word
 human ;; wants to know where things stand ;; fraim status ;; status ;; the watchman's verdict; report it, do not act on it
 human ;; wants to know what is planned ;; fraim tasks ;; tasks ;; open tasks, projects with progress, age of each card
+human ;; wants to know which branches are open ;; fraim branches ;; branches ;; every branch with work the trunk lacks: how far, unsaved work, conflicts; whoever made it
+human ;; wants a branch, or all of them, merged; or a pull request ;; fraim land [--pr] [BRANCH…] ;; land ;; via /land; one at a time, the project's check before the trunk moves; --pr prepares the branch for a pull request
 human ;; wants work set aside, or a project opened ;; fraim task-new SLUG --task | --master | --parent M [--after S] [--from Q] ;; task_new ;; via /make-task; the kind is required; body on stdin: # title, ## What and why, ## Done when, ## Links; a project brings its subtasks in ## Subtasks
 human ;; says a task is really a project ;; fraim task-master SLUG ;; task_master ;; turns an open task into a master task
 human ;; wants to review open questions ;; fraim backlog ;; backlog ;; the backlog; a question that stops mattering → fraim backlog-drop
 human ;; drops an open question ;; fraim backlog-drop SLUG "WHY" ;; backlog_drop ;; closes it into the archive with the reason
 rare ;; a save point must be taken back ;; fraim undo [HASH] ;; undo ;; lists the save points; undoes one with a counter-commit, never rewrites history
+rare ;; the watchman says two sides' decisions were never compared ;; fraim review [--done] ;; review ;; lists them; contradictions go to the human; --done when compared
 rare ;; starting / closing an investigation ;; fraim investigate-new SLUG ;; investigate_new ;; inside /investigate
 rare ;; closing an investigation with an outcome ;; fraim investigate-seal SLUG ;; investigate_seal ;; inside /investigate; refuses without an outcome and a cleanup report
 rare ;; a stack was boxed ;; fraim stack-passport ;; stack_passport ;; inside /docker-deploy
@@ -102,6 +106,7 @@ vt_intents() {
 | work on a specific task from the board | `/run-task` |
 | keep an open question without acting on it | `fraim backlog-new` after the human confirms / `fraim backlog` to review |
 | several tasks or projects from the board done at once, or work run in parallel | `/conductor` |
+| merge a branch, merge all open branches, or open a pull request | `/land` |
 | get back into the project after a break | `/orient` |
 | understand a behaviour nobody can explain, or check that something is feasible | `/investigate` |
 | bring the documents back in line with the code | `/prune` |

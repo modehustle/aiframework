@@ -16,6 +16,16 @@ M_wm_remote_never='hay una dirección de copia, pero nunca se envió nada allí'
 M_wm_remote_unpushed_one='{n} punto de guardado no ha llegado a la copia remota'
 M_wm_remote_unpushed_other='{n} puntos de guardado no han llegado a la copia remota'
 
+M_wm_busy='hay un {op} sin terminar, archivos sin resolver: {n}'
+M_wm_act_busy='resolver y luego fraim commit'
+M_wm_markers='quedaron marcas de conflicto en:{files}'
+M_wm_detached='no estás en ninguna rama: los nuevos puntos de guardado se perderán al cambiar'
+M_wm_branch='rama {branch}: {n} commits propios, {m} por detrás de {trunk}'
+M_wm_trunk_behind_one='la copia de {branch} en el host tiene {n} commit que no está aquí'
+M_wm_unreviewed_one='{n} fusión trajo decisiones de ambos lados que nadie comparó'
+M_wm_trunk_behind_other='la copia de {branch} en el host tiene {n} commits que no están aquí'
+M_wm_unreviewed_other='{n} fusiones trajeron decisiones de ambos lados que nadie comparó'
+
 M_wm_dirty_one='{n} archivo de los cimientos y de ai/ cambió desde el último punto de guardado'
 M_wm_dirty_other='{n} archivos de los cimientos y de ai/ cambiaron desde el último punto de guardado'
 

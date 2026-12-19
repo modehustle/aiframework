@@ -35,7 +35,7 @@ printf 'check_shape = off\n' > "$FRAIM_HOME/config"
 printf '\nprocedures/\n'
 
 N=$(ls "$REPO"/procedures/*.md | grep -v manifest | wc -l | tr -d ' ')
-check "11 procedures on disk" "$N" "11"
+check "12 procedures on disk" "$N" "12"
 
 BADFM=""
 for f in "$REPO"/procedures/*.md; do
@@ -74,6 +74,7 @@ check "every fraim command in procedures exists in the CLI" "${UNKNOWN:-none}" "
 UNDOC=""
 HELP=$("$REPO/installer/bin/fraim" help 2>/dev/null)
 for v in $DISPATCH; do
+    [ "$v" = merge-file ] && continue   # run by git, not by anybody reading the help
     printf '%s\n' "$HELP" | grep -qw -- "$v" || UNDOC="$UNDOC $v"
 done
 check "every CLI command is described in fraim help" "$(printf '%s' "${UNDOC:-none}" | tr -s ' ')" "none"
@@ -311,7 +312,7 @@ printf '\nfraim build\n'
 check "build succeeded" "$?" "0"
 
 PLUG="$REPO/installer/claude-plugin/skills"
-check "plugin: 12 skills" "$(find "$PLUG" -name SKILL.md | wc -l | tr -d ' ')" "12"
+check "plugin: 13 skills" "$(find "$PLUG" -name SKILL.md | wc -l | tr -d ' ')" "13"
 
 # The single-file rule is a compatibility constraint, not tidiness:
 # Hermes fetches only SKILL.md when installing from a URL, and omp discovers
@@ -2149,11 +2150,11 @@ mkdir -p "$HOME/.gemini/config" "$HOME/.config/opencode"
 env PATH="$SANDBOX_PATH" "$FRAIM" init >/dev/null 2>&1
 check "init succeeded" "$?" "0"
 # Codex, OpenCode and most others read the shared ~/.agents/skills: one copy there, none in their own.
-check "Codex: 12 skills in the shared ~/.agents/skills" "$(find "$HOME/.agents/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "12"
+check "Codex: 13 skills in the shared ~/.agents/skills" "$(find "$HOME/.agents/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "13"
 check "Codex: nothing in the deprecated ~/.codex/skills" "$(find "$HOME/.codex/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "0"
-check "Claude Code: 12 skills" "$(find "$HOME/.claude/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "12"
-check "Antigravity IDE: 12 skills" "$(find "$HOME/.gemini/config/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "12"
-check "Antigravity CLI: 12 skills in its own directory" "$(find "$HOME/.gemini/antigravity-cli/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "12"
+check "Claude Code: 13 skills" "$(find "$HOME/.claude/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "13"
+check "Antigravity IDE: 13 skills" "$(find "$HOME/.gemini/config/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "13"
+check "Antigravity CLI: 13 skills in its own directory" "$(find "$HOME/.gemini/antigravity-cli/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "13"
 check "OpenCode: no second copy in its own skills/" "$(find "$HOME/.config/opencode/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "0"
 check "context block in ~/.config/opencode/AGENTS.md" "$(grep -c 'fraim:begin' "$HOME/.config/opencode/AGENTS.md" 2>/dev/null)" "1"
 # OpenCode wants each skill's name to match its folder — a mismatch is a skill it skips.
@@ -2218,14 +2219,14 @@ check "Gemini CLI: no ~/.gemini/skills — a second copy is an on-screen conflic
     "$([ -d "$HOME/.gemini/skills" ] && echo yes || echo no)" "no"
 check "Cursor: no global rules file, so none is invented" \
     "$(find "$HOME/.cursor" -type f | wc -l | tr -d ' ')" "0"
-check "Kiro: its own skills directory" "$(find "$HOME/.kiro/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "12"
+check "Kiro: its own skills directory" "$(find "$HOME/.kiro/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "13"
 check "Kiro: our own steering file, not a block in someone else's" \
     "$(grep -c 'fraim:begin' "$HOME/.kiro/steering/fraim.md" 2>/dev/null)" "1"
 check "Factory Droid: no own copy — it reads the shared directory (checked live)" "$([ -d "$HOME/.factory/skills" ] && echo yes || echo no)" "no"
 check "Factory Droid: block in ~/.factory/AGENTS.md" "$(grep -c 'fraim:begin' "$HOME/.factory/AGENTS.md" 2>/dev/null)" "1"
 check "Kilo Code by ~/.config/kilo: block in its AGENTS.md" \
     "$(grep -c 'fraim:begin' "$HOME/.config/kilo/AGENTS.md" 2>/dev/null)" "1"
-check "ZCode (GLM): its own skills directory" "$(find "$HOME/.zcode/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "12"
+check "ZCode (GLM): its own skills directory" "$(find "$HOME/.zcode/skills" -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')" "13"
 check "ZCode: block in ~/.zcode/AGENTS.md" "$(grep -c 'fraim:begin' "$HOME/.zcode/AGENTS.md" 2>/dev/null)" "1"
 check "Junie: no ~/.junie/AGENTS.md — it never loads a user-level one (checked live)" "$([ -f "$HOME/.junie/AGENTS.md" ] && echo yes || echo no)" "no"
 check "the shared directory still holds one copy" "$(find "$HOME/.agents/skills" -name SKILL.md | grep -c '/orient/')" "1"
@@ -2612,6 +2613,152 @@ check "workers run on the agent's own model" "$(printf '%s' "$OUT" | grep -c 'м
 ("$FRAIM" dispatch --help >/dev/null 2>&1)
 check "dispatch --help is help, not a plan name" "$?" "0"
 
+
+
+# ------------------------------------------------------------------ branches
+# The foundation merges by entry whoever runs the merge, so these tests call plain git: the
+# driver is what is tested, not a verb around it.
+printf '\nbranches\n'
+BR="$SANDBOX/br"; mkdir -p "$BR"
+GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
+(cd "$SANDBOX" && "$FRAIM" init >/dev/null 2>&1)
+check "init sets the merge driver up in the global git config" "$(git config --global merge.fraim.driver | grep -c 'merge-file %O %A %B %P')" "1"
+MDRV=$(git config --global merge.fraim.driver)
+brg() { git -C "$BR" "$@" >/dev/null 2>&1; }
+brf() { (cd "$BR" && "$FRAIM" "$@" 2>&1); }
+brg init -b main; (cd "$BR" && "$FRAIM" scaffold . >/dev/null 2>&1)
+check "scaffold names the driver for the foundation" "$(grep -c 'merge=fraim$' "$BR/.gitattributes")" "3"
+for f in README.md ARCHITECTURE.md CONVENTIONS.md DECISIONS.md; do sed '/fraim:stub/d' "$BR/$f" > "$SANDBOX/x" && cp "$SANDBOX/x" "$BR/$f"; done
+printf 'Decision: old.\n' | brf decide "the old one" >/dev/null; brf pitfall "the base lesson" >/dev/null
+brg add -A; brg commit -m base; brg branch base
+brmk() {   # BRANCH [--supersedes X]: a branch from base with one decision and one lesson
+    _bn=$1; shift; brg checkout -B "$_bn" base
+    printf 'Context: same.\n\nDecision: %s.\n\nAlternatives: none.\n' "$_bn" | brf decide "made on $_bn" "$@" >/dev/null
+    brf pitfall "lesson of $_bn" >/dev/null; brg add -A; brg commit -m "work $_bn"
+}
+brheads() { sed -n 's/^## .* — //p' "$BR/DECISIONS.md" | tr '\n' '|'; }
+brmk a; brmk b; brmk c --supersedes "the old one"; brmk d --supersedes "the old one"
+
+brg checkout -B t b; git -C "$BR" merge -q -m m a >/dev/null 2>&1
+check "two branches with a decision and a lesson each merge clean" \
+      "$?$(brheads)$(grep -c '^- lesson of [ab]$' "$BR/CONVENTIONS.md")$(grep -c '^Alternatives: none.$' "$BR/DECISIONS.md")" "0made on a|made on b|the old one|22"
+check "the merged file differs from one side by the other's entry only" "$(git -C "$BR" diff --numstat b -- DECISIONS.md CONVENTIONS.md | cut -f1,2 | tr '\t\n' '/ ')" "1/0 8/0 "
+brg checkout -B t a; brg merge -m m c
+check "a decision superseded on one side does not come back" "$(brheads)" "made on c|made on a|"
+brg checkout -B t d; git -C "$BR" merge -q -m m c >/dev/null 2>&1
+check "both sides superseded the same decision" "$?$(brheads)$(grep -c '— the old one$' "$BR/ai/archive/decisions_log.md")" "0made on c|made on d|1"
+brg checkout -B t b; git -C "$BR" rebase a >/dev/null 2>&1
+check "rebase goes through the same driver" "$?$(brheads)" "0made on b|made on a|the old one|"
+brg checkout main; git -C "$BR" worktree add -q "$SANDBOX/br-wt" -b w a >/dev/null 2>&1
+git -C "$SANDBOX/br-wt" merge -q -m m b >/dev/null 2>&1
+check "a linked worktree needs no setup of its own" "$?$(grep -c '^## .*made on' "$SANDBOX/br-wt/DECISIONS.md")" "02"
+brg worktree remove --force "$SANDBOX/br-wt"
+
+# The same entry changed on both sides is a real conflict, inside that entry.
+for x in e1 e2; do
+    brg checkout -B $x base; sed "s/^Decision: old\.$/Decision: old, as $x sees it./" "$BR/DECISIONS.md" > "$SANDBOX/x"; cp "$SANDBOX/x" "$BR/DECISIONS.md"
+    printf 'Decision: %s.\n' $x | brf decide "made on $x" >/dev/null; brg commit -am $x
+done
+git -C "$BR" merge -q -m m e1 >/dev/null 2>&1
+check "one entry changed on both sides conflicts, the rest merges" "$?$(grep -c '^<<<<<<< ' "$BR/DECISIONS.md")$(brheads)" "11made on e1|made on e2|the old one|"
+
+# While that conflict is open.
+OUTB=$(brf status); case $OUTB in *"незаконченная операция merge"*) ok "status names an unfinished merge" ;; *) bad "status names an unfinished merge" "$OUTB" ;; esac
+printf 'Decision: x.\n' | brf decide "in the middle" >/dev/null
+check "decide refuses a file with conflict markers" "$?$(grep -c 'in the middle' "$BR/DECISIONS.md")" "20"
+H=$(git -C "$BR" rev-parse HEAD); brf commit merge "half" DECISIONS.md >/dev/null
+check "commit refuses conflict markers" "$?$([ "$H" = "$(git -C "$BR" rev-parse HEAD)" ] && echo same)" "2same"
+echo z > "$BR/z.txt"; OUTB=$(brf commit fix "something else" z.txt); RCB=$?
+check "commit refuses while another file is in conflict" "$RCB$(printf '%s' "$OUTB" | grep -c 'DECISIONS.md')" "21"
+rm "$BR/z.txt"
+sed '/^<<<<<<< /d; /^||||||| /d; /^=======$/d; /^>>>>>>> /d' "$BR/DECISIONS.md" > "$SANDBOX/x"; cp "$SANDBOX/x" "$BR/DECISIONS.md"
+brf commit merge "e1 into e2" DECISIONS.md >/dev/null
+check "a resolved merge is finished by fraim commit" "$?$(git -C "$BR" rev-list --parents -n1 HEAD | wc -w | tr -d ' ')" "03"
+
+# Without the program the branch's entries must not vanish behind our side.
+brg checkout -B t b; git config --global merge.fraim.driver "$(printf '%s' "$MDRV" | sed "s#^'[^']*'#/nonexistent/fraim#")"
+git -C "$BR" merge -q -m m a >/dev/null 2>&1
+check "driver program missing → ordinary markers, nothing lost" "$?$(grep -c '^<<<<<<< ' "$BR/DECISIONS.md")$(grep -c 'made on [ab]$' "$BR/DECISIONS.md")" "112"
+brg merge --abort; git config --global --unset merge.fraim.driver
+git -C "$BR" merge -q -m m a >/dev/null 2>&1
+check "no driver on the machine → ordinary markers" "$?$(grep -c '^<<<<<<< ' "$BR/DECISIONS.md")" "11"
+brg merge --abort; git config --global merge.fraim.driver "$MDRV"
+
+# CRLF on the other side does not rewrite the file.
+brg checkout -B crlf base; sed 's/$/\r/' "$BR/DECISIONS.md" > "$SANDBOX/x"; cp "$SANDBOX/x" "$BR/DECISIONS.md"; brg commit -am crlf
+brg checkout -B t a; brg merge -m m crlf
+check "line endings stay ours" "$(grep -c "$(printf '\r')" "$BR/DECISIONS.md")$(git -C "$BR" diff --numstat a -- DECISIONS.md | wc -l | tr -d ' ')" "00"
+
+# Merged by somebody else, decided on both sides: the watchman asks to compare.
+brg checkout -B t b; brg merge -m "by a button" a
+OUTB=$(brf status); case $OUTB in *"fraim review"*) ok "status asks to compare what an outside merge brought" ;; *) bad "status asks to compare what an outside merge brought" "$OUTB" ;; esac
+OUTB=$(brf review); check "review lists both sides" "$(printf '%s\n' "$OUTB" | grep -c '· .*made on [ab]$')" "2"
+brf review --done >/dev/null; case $(brf status) in *"fraim review"*) bad "review --done settles it" ;; *) ok "review --done settles it" ;; esac
+
+# --- sync, land, branches
+brg checkout main; brg reset --hard base
+brg checkout -B feat base; echo f > "$BR/f.txt"; printf 'Decision: f.\n' | brf decide "made on feat" >/dev/null; brg add -A; brg commit -m feat
+brg checkout main; printf 'Decision: m.\n' | brf decide "made on main" >/dev/null; brg commit -am onmain
+brg checkout feat; OUTB=$(brf status)
+case $OUTB in *"ветка feat: своих коммитов 1, отстаёт от main на 1"*) ok "status says how far the branch is from the trunk" ;; *) bad "status says how far the branch is from the trunk" "$OUTB" ;; esac
+OUTB=$(brf sync); RCB=$?
+check "sync merges the trunk and shows both sides' decisions" "$RCB$(brheads)$(printf '%s\n' "$OUTB" | grep -c '· .*made on')" "0made on main|made on feat|the old one|2"
+case $(brf status) in *"fraim review"*) bad "a sync is not reported as unseen" ;; *) ok "a sync is not reported as unseen" ;; esac
+OUTB=$(brf branches)
+case $OUTB in *"feat — "*) ok "branches lists an open branch" ;; *) bad "branches lists an open branch" "$OUTB" ;; esac
+
+brf config set build_check "test ! -f broken.txt" >/dev/null; brg add -A; brg commit -m conf
+brg checkout -B broken main; echo x > "$BR/broken.txt"; brg add -A; brg commit -m broken
+brg checkout -B clash1 main; echo one > "$BR/same.txt"; brg add -A; brg commit -m c1
+brg checkout -B clash2 main; echo two > "$BR/same.txt"; brg add -A; brg commit -m c2
+brg checkout -B dirty main; echo d > "$BR/d.txt"; brg add -A; brg commit -m d
+brg checkout main; git -C "$BR" worktree add -q "$SANDBOX/br-dirty" dirty >/dev/null 2>&1; echo unsaved >> "$SANDBOX/br-dirty/d.txt"
+(cd "$BR" && "$FRAIM" config set build_check "test ! -f broken.txt" >/dev/null 2>&1); brg commit -am conf
+OUTB=$(brf land feat broken clash1 clash2 dirty); RCB=$?
+check "land takes what fits and leaves the rest" \
+      "$RCB$(ls "$BR" | grep -c '^f.txt$\|^same.txt$')$(ls "$BR" | grep -c 'broken.txt\|d.txt')$(cat "$BR/same.txt")" "120one"
+check "land leaves no checkouts behind" "$(git -C "$BR" worktree list | wc -l | tr -d ' ')" "2"
+check "the trunk's checkout is clean after land" "$(git -C "$BR" status --porcelain | wc -l | tr -d ' ')" "0"
+case $OUTB in *"unsaved work"*) ok "land names unsaved work" ;; *) bad "land names unsaved work" "$OUTB" ;; esac
+case $OUTB in *"same.txt"*) ok "land names the conflicting file" ;; *) bad "land names the conflicting file" "$OUTB" ;; esac
+brg worktree remove --force "$SANDBOX/br-dirty"
+
+# The trunk checked out nowhere: landed from the branch itself.
+brg checkout dirty; brf land >/dev/null
+check "land works from the branch, with the trunk checked out nowhere" "$?$(git -C "$BR" show main:d.txt)$(git -C "$BR" symbolic-ref --short HEAD)" "0ddirty"
+
+# Undone, then wanted again.
+brg checkout main; MSHA=$(git -C "$BR" rev-parse HEAD); OUTB=$(brf undo "$MSHA"); RCB=$?
+check "undo takes a merge back" "$RCB$(ls "$BR" | grep -c '^d.txt$')" "00"
+case $OUTB in *"git помнит это слияние"*) ok "undo warns that git remembers the merge" ;; *) bad "undo warns that git remembers the merge" "$OUTB" ;; esac
+brg checkout dirty; echo d2 > "$BR/d2.txt"; brg add -A; brg commit -m d2
+brf land dirty >/dev/null; check "land refuses to lose the undone work silently" "$?$(git -C "$BR" ls-tree --name-only main | grep -c '^d2.txt$')" "10"
+brf sync >/dev/null; check "sync brings the undone work back on the branch" "$?$(cat "$BR/d.txt")" "0d"
+brf land >/dev/null; check "and then it lands whole" "$?$(git -C "$BR" ls-tree --name-only main | grep -c '^d2*.txt$')" "02"
+brg checkout main; brg checkout -B btn main; echo b > "$BR/btn.txt"; brg add -A; brg commit -m btn; brg checkout main; brg merge --no-ff -m "Merge pull request #1" btn
+brf undo "$(git -C "$BR" rev-parse HEAD)" >/dev/null; check "undo takes back a merge made by a button" "$?$(ls "$BR" | grep -c btn.txt)" "00"
+brf undo "$(git -C "$BR" rev-parse HEAD)" >/dev/null; check "the undo itself can be undone" "$?$(ls "$BR" | grep -c btn.txt)" "01"
+
+# sync stops on a real conflict and the merge stays open for the agent.
+brg checkout clash2; OUTB=$(brf sync); RCB=$?
+check "sync stops on a conflict, names the file, keeps the merge open" "$RCB$(printf '%s\n' "$OUTB" | grep -c '^    same.txt$')$([ -f "$BR/.git/MERGE_HEAD" ] && echo open)" "11open"
+echo both > "$BR/same.txt"; brf commit merge "main into clash2" same.txt >/dev/null; brf land >/dev/null
+check "resolved, saved, landed" "$?$(git -C "$BR" show main:same.txt)" "0both"
+brg checkout --detach; case $(brf status) in *"вне ветки"*) ok "status warns about work outside a branch" ;; *) bad "status warns about work outside a branch" ;; esac
+
+# The host moved.
+brg checkout -f main; HOSTR="$SANDBOX/br-host.git"; git init -q --bare -b main "$HOSTR"; brg remote add origin "$HOSTR"; brg push -u origin main
+git clone -q "$HOSTR" "$SANDBOX/br2" 2>/dev/null; (cd "$SANDBOX/br2" && printf 'Decision: far.\n' | "$FRAIM" decide "made far away" >/dev/null 2>&1; git commit -qam far; git push -q) >/dev/null 2>&1
+OUTB=$(brf publish --yes); RCB=$?
+check "publish tells «the host is ahead» from a fork" "$RCB$(printf '%s' "$OUTB" | grep -c 'fraim sync')" "11"
+case $(brf status) in *"в копии main на хосте 1 коммит"*) ok "status says the host is ahead" ;; *) bad "status says the host is ahead" ;; esac
+brf sync >/dev/null; check "sync on the trunk takes it in without a merge" "$?$(git -C "$BR" rev-parse HEAD)" "0$(git -C "$HOSTR" rev-parse main)"
+brg checkout -B pr main; echo p > "$BR/p.txt"; brg add -A; brg commit -m pr
+OUTB=$(brf land --pr); check "land --pr prepares and sends nothing" "$?$(printf '%s' "$OUTB" | grep -c 'gh pr create --base main --head pr')$(git -C "$HOSTR" branch | wc -l | tr -d ' ')" "011"
+(cd "$SANDBOX/br2" && echo q > q && git add q && git commit -qm q && git push -q) >/dev/null 2>&1
+brf land --pr >/dev/null; check "land --pr refuses a branch behind the trunk" "$?" "2"
+unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
