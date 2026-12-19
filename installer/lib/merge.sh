@@ -376,6 +376,8 @@ merge_into() {
 merge_check_at() {
     _ck_cmd=$(config_get build_check "$1")
     [ -n "$_ck_cmd" ] || { printf 'none\n'; return 0; }
+    # Said first: a project's whole test suite can take minutes, and silence reads as a hang.
+    say "  checking the result: $_ck_cmd" >&2
     _ck_pre=$(git -C "$1" rev-parse --show-prefix 2>/dev/null)
     _ck_rc=0
     ( cd "$2/$_ck_pre" 2>/dev/null && sh -c "$_ck_cmd" ) </dev/null > "$3" 2>&1 || _ck_rc=$?
@@ -554,6 +556,7 @@ verb_land() {
     fi
     _out=$(mktemp) || die "could not create a temporary file."
     trap 'land_cleanup; rm -f "$_out"; fnd_unlock' EXIT
+    trap 'exit 130' INT TERM HUP
     br_fetch "$_root"
 
     if [ "$_pr" = 1 ]; then
