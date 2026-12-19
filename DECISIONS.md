@@ -3,6 +3,44 @@
 > Newest on top. One entry per decision. Never rewrite history — supersede with a new
 > entry, or relocate stale entries to `ai/archive/decisions_log.md` via `/prune`.
 
+## 2026-12-19 — branches: the foundation merges by entry through a git merge driver; fraim recognises branches and does not own them
+
+Context: every new decision goes to the top of one file and every lesson to the bottom of one
+section, so two branches that each wrote one always conflicted. The owner works with branches
+through Orca, others will use a terminal, a harness or another program, and it has to work the same
+everywhere. `fraim` also saved conflict markers without a word, called «the host is simply ahead» a
+fork, and could not undo a merge made by a button.
+
+Decision: (1) The foundation keeps its format, and git learns to read it: a merge driver merges
+DECISIONS.md, the lessons and the decisions archive entry by entry. One line in the global git
+config covers every project, clone and worktree on the machine; `.gitattributes` names the driver in
+the project. The driver command carries its own fallback to git's text merge, because a driver that
+is not found leaves one side in the file without markers. What it cannot decide (an entry removed on
+one side and edited on the other, a heading twice) it leaves to the text merge. (2) fraim keeps no
+list of branches and creates none. `fraim branches`, `sync`, `land` and `review` are optional verbs
+the agent runs on the human's word, through the procedure /land; they merge, never rebase, send
+nothing and delete nothing. `land` goes one branch at a time, checks the merged result aside and
+moves the trunk only to a commit that passed. (3) A clean merge can still bring two decisions that
+contradict each other, so `sync` and `land` print both sides' decisions, and the watchman reports
+merges made outside fraim until `fraim review --done`. (4) `fraim commit` refuses conflict markers
+and a half-resolved merge; the foundation verbs refuse a file with markers; `fraim status` names the
+branch, how far it is behind, an unfinished merge, saved markers and work outside a branch. (5)
+`fraim undo` takes back any merge named by its hash, its counter-commit can itself be undone, and it
+warns that git remembers the merge; `land` refuses such a branch and `sync` brings the undone work
+back. (6) `publish` fetches to tell a host that is ahead from a fork. (7) The four new verbs speak
+English, not the operator's language: the agent runs and reads them.
+
+Alternatives: one file per decision and per lesson rejected by the owner — hundreds of small files,
+two places for the history, and a format change in every project for one inconvenience of git;
+`merge=union` rejected — in tests it brought a superseded decision back and lost part of an entry; a
+smart `fraim merge` as the only way in rejected — nobody who merges from another program would call
+it; rebasing in `sync` rejected — it rewrites history others may have.
+
+Consequences: the button on GitHub does not run the driver, so a pull request stays clean only while
+its branch holds the latest trunk; automation for that is in the backlog. Squash merges leave no
+merge commit and cannot be reported by the watchman. Existing projects get `.gitattributes` from
+`fraim upgrade`.
+
 ## 2026-12-19 — the write verbs leave what is around the text intact, and a save point is exactly its paths
 
 Context: an audit in a sandbox found verbs that reported success and left a wrong file. `fraim arch`
