@@ -14,7 +14,9 @@ M_fnd_err_pitfall_line='经验教训以一行的形式添加：fraim pitfall "�
 M_fnd_err_no_file='没有 {file}'
 M_fnd_err_body_stdin='章节正文从标准输入传入：fraim arch "{section}" <<'\''EOF'\'' … EOF'
 M_fnd_err_body_empty='章节正文为空'
-M_fnd_err_body_headings='章节正文里不能有标题——每次调用只写一个章节'
+M_fnd_err_body_headings='章节正文里不能有 # 或 ## 标题——每次调用只写一个章节；### 小节可以'
+M_fnd_err_body_fence='正文里有一个代码块没有闭合——文件中它后面的内容都会被当成代码'
+M_fnd_err_lock='另一个 fraim 命令正在写入这个项目，尚未完成：{path}。如果没有命令在运行，请删除该目录'
 M_fnd_err_section_exists='{file} 中已有章节“{section}”——不加 --new 时会替换它'
 M_fnd_err_no_section='{file} 中没有章节“{section}”。现有章节：
 {list}
@@ -25,3 +27,5 @@ M_fnd_err_headings_touched='这次编辑碰到了 {file} 的其他标题——�
 M_fnd_arch_added='{file} ← 已添加章节“{section}”'
 M_fnd_arch_replaced='{file} ← 已替换章节“{section}”'
 M_fnd_arch_unsaved='尚未保存：把 {file} 加进你的 fraim commit'
+M_fnd_arch_dropped='新正文中不再有的小节：{list}'
+M_fnd_stub_done='{file}：模板内容已全部替换，「未填写」标记已移除'

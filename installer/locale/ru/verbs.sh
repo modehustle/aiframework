@@ -61,6 +61,7 @@ M_verbs_decide_no_file='нет DECISIONS.md — сначала fraim scaffold, �
 M_verbs_decide_no_title='нужен заголовок решения'
 M_verbs_decide_usage='тело решения приходит потоком:  fraim decide "ЗАГОЛОВОК" <<'\''EOF'\'' … EOF'
 M_verbs_decide_empty='тело решения пустое'
+M_verbs_decide_headings='в теле решения не должно быть заголовков # и ##: каждый читался бы как отдельное решение. Одно решение за вызов; ### можно'
 M_verbs_decide_ambiguous='«{title}» подходит к {count} записям — уточни:'
 M_verbs_decide_archive_failed='не удалось перенести заменённую запись в архив'
 M_verbs_decide_moved='заменённая запись перенесена в ai/archive/decisions_log.md: {title}'

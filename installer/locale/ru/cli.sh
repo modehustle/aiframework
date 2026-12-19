@@ -188,6 +188,9 @@ M_cli_commit_usage='нужно: fraim commit ВИД ТЕКСТ ПУТЬ... (пу
 M_cli_commit_err_kind='вид должен быть одним словом в нижнем регистре: task, deploy, onboard, archive…'
 M_cli_commit_err_no_git='здесь нет git — точку сохранения поставить не во что'
 M_cli_commit_failed='коммит не удался'
+M_cli_commit_err_path='такого файла нет ни на диске, ни в git: {path}. Ничего не закоммичено'
+M_cli_commit_err_ignored='git игнорирует этот путь (.gitignore): {path}. Ничего не закоммичено'
+M_cli_commit_nothing='сохранять нечего: эти пути не менялись с последней точки сохранения'
 
 # dispatch
 M_cli_disp_usage='нужно: fraim dispatch ПЛАН (или check / prepare / collect / verify / accept / list)'

@@ -186,6 +186,9 @@ M_cli_commit_usage='使い方: fraim commit KIND TEXT PATH... (パスは必須�
 M_cli_commit_err_kind='KIND は小文字の 1 単語にしてください: task, deploy, onboard, archive…'
 M_cli_commit_err_no_git='ここには git がないため、セーブポイントを作れません'
 M_cli_commit_failed='コミットに失敗しました'
+M_cli_commit_err_path='このファイルはディスクにも git にもありません: {path}。何もコミットしていません'
+M_cli_commit_err_ignored='git がこのパスを無視しています (.gitignore): {path}。何もコミットしていません'
+M_cli_commit_nothing='保存するものはありません。これらのパスは前回の保存ポイントから変わっていません'
 
 # dispatch
 M_cli_disp_usage='使い方: fraim dispatch PLAN (または check / prepare / collect / verify / accept / list)'

@@ -61,6 +61,7 @@ M_verbs_decide_no_file='DECISIONS.md がありません。先に fraim scaffold 
 M_verbs_decide_no_title='決定事項にはタイトルが必要です'
 M_verbs_decide_usage='決定事項の本文は標準入力で渡します:  fraim decide "TITLE" <<'\''EOF'\'' … EOF'
 M_verbs_decide_empty='決定事項の本文が空です'
+M_verbs_decide_headings='決定の本文に # や ## の見出しは含められません。それぞれが別の決定として読まれてしまいます。1 回の呼び出しで 1 件です。### は使えます'
 M_verbs_decide_ambiguous='「{title}」は {count} 件のエントリに一致します。もっと具体的に指定してください:'
 M_verbs_decide_archive_failed='置き換えられたエントリをアーカイブに移動できませんでした'
 M_verbs_decide_moved='置き換えられたエントリを ai/archive/decisions_log.md に移動しました: {title}'

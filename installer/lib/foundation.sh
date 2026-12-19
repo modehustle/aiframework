@@ -41,6 +41,113 @@ function slurp(v,   f, l, s, n, r) {
 }
 '
 
+# Is this line inside (or the edge of) a fenced code block? Prepend to an awk program and
+# call fenced($0) exactly once per line. Everything that looks for a heading asks this
+# first: `# install deps` in a shell example is not a heading, and `fraim arch` used to
+# stop there and leave the tail of the old section in the file while reporting success.
+# A fence closes on its own character, at least as long as it opened (CommonMark).
+FND_FENCE='
+function fenced(s,   m) {
+    if (FC == "") {
+        if (!match(s, /^[ \t]*(```+|~~~+)/)) return 0
+        m = substr(s, 1, RLENGTH); gsub(/[ \t]/, "", m)
+        if (substr(m, 1, 1) == "`" && index(substr(s, RLENGTH + 1), "`")) return 0
+        FC = substr(m, 1, 1); FL = length(m)
+        return 1
+    }
+    if (match(s, /^[ \t]*(```+|~~~+)[ \t]*$/)) {
+        m = s; gsub(/[ \t]/, "", m)
+        if (substr(m, 1, 1) == FC && length(m) >= FL) FC = ""
+    }
+    return 1
+}
+'
+
+# The headings on stdin that are headings, not lines of a code block.
+fnd_heads() { awk "$FND_FENCE"'{ c = fenced($0) } !c && /^#+ /'; }
+
+# What is wrong with a body on stdin: «heading» (a # or ## of its own would end the section
+# or start a false entry), «fence» (a code block left open swallows the rest of the file),
+# or nothing.
+fnd_body_fault() {
+    awk "$FND_FENCE"'{ c = fenced($0) } !c && /^##? / { h = 1 }
+        END { if (h) print "heading"; else if (FC != "") print "fence" }'
+}
+
+# `fraim brief` prints a long table row (or heading) over several lines, each continuation
+# four spaces deeper. Agents copy that back into a verb, and on disk it is no longer a
+# table: nineteen rows of one map were broken that way. So every write puts such rows back
+# together. A line four spaces deeper right under a table row has no other meaning; under a
+# heading it can be real indented code, so there it is joined only when it would not have fit.
+fnd_join() {
+    LC_ALL=C awk -v W="$FND_WIDTH" "$FND_FENCE"'
+        function clen(s,  t) { t = s; gsub(/[\200-\277]/, "", t); return length(t) }
+        function put() { if (have) print row; have = 0 }
+        {
+            c = fenced($0)
+            if (have && !c && substr($0, 1, length(lead) + 4) == lead "    " &&
+                substr($0, length(lead) + 5, 1) ~ /[^ \t]/) {
+                rest = substr($0, length(lead) + 5)
+                split(rest, w, /[ \t]+/)
+                if (table || clen(last) + 1 + clen(w[1]) > W) {
+                    sub(/[ \t]+$/, "", row); row = row " " rest; last = $0; next
+                }
+            }
+            put()
+            if (!c && (/^[ \t]*\|/ || /^#+ /)) {
+                match($0, /^[ \t]*/); lead = substr($0, 1, RLENGTH)
+                table = ($0 !~ /^#/); row = last = $0; have = 1; next
+            }
+            print
+        }
+        END { put() }'
+}
+
+# One writer at a time. Two agents in one project both read the file, and the second one
+# to finish overwrote the first one's entry — or both failed on the same temp file. The
+# lock is a directory (mkdir is atomic) inside the git dir, so it never shows as a change;
+# a lock whose process is gone is taken over. Taken AFTER the body has been read: a slow
+# stdin must not hold everybody else.
+FND_LOCK=
+fnd_unlock() { [ -z "$FND_LOCK" ] || rm -rf -- "$FND_LOCK"; FND_LOCK=; }
+fnd_lock() {
+    _lk_dir=$(cd -- "$1" && _lk_g=$(git rev-parse --git-dir 2>/dev/null) && cd -- "$_lk_g" && pwd -P) || _lk_dir="$1/ai"
+    [ -d "$_lk_dir" ] && [ -w "$_lk_dir" ] || return 0
+    _lk="$_lk_dir/fraim.lock"; _lk_t=0
+    until mkdir "$_lk" 2>/dev/null; do
+        _lk_pid=$(cat "$_lk/pid" 2>/dev/null || true)
+        if [ -n "$_lk_pid" ] && ! kill -0 "$_lk_pid" 2>/dev/null; then rm -rf -- "$_lk"; continue; fi
+        [ "$_lk_t" -lt 100 ] || die "$(t fnd_err_lock path="$_lk")"
+        if sleep 0.1 2>/dev/null; then _lk_t=$((_lk_t + 1)); else sleep 1; _lk_t=$((_lk_t + 10)); fi
+    done
+    FND_LOCK=$_lk
+    trap fnd_unlock EXIT
+    trap 'exit 130' INT TERM HUP
+    printf '%s\n' "$$" > "$_lk/pid"
+}
+
+# Put a finished temp file in place. Through a symlink, not over it.
+fnd_put() {
+    if [ -L "$2" ]; then cat "$1" > "$2" && rm -f "$1"; else mv "$1" "$2"; fi
+}
+
+# The scaffold marker goes away by itself once none of the template's <placeholders> is
+# left in the file — filled through the verb, it used to stay «unfilled» for ever.
+fnd_unstub() {
+    _us_p=$1; _us_f=$2
+    scaffold_is_stub "$_us_p" || return 0
+    _us_t=$(verb_template "foundation/$_us_f") || return 0
+    _us_holes=$(grep -v "$SCAFFOLD_STUB" "$_us_t" | grep '<[^>]*>' || true)
+    if [ -n "$_us_holes" ]; then
+        _us_hf=$(fnd_text_file "$_us_holes") || return 0
+        _us_left=$(grep -cxF -f "$_us_hf" "$_us_p" || true)
+        rm -f "$_us_hf"
+        [ "$_us_left" = 0 ] || return 0
+    fi
+    grep -v "$SCAFFOLD_STUB" "$_us_p" > "$_us_p.fraim.tmp" && fnd_put "$_us_p.fraim.tmp" "$_us_p" || return 0
+    dim "  $(t fnd_stub_done file="$_us_f")"
+}
+
 # Wrap long prose lines at FND_WIDTH characters. Tables, fenced code, headings, HTML
 # comments and frontmatter pass through untouched — rewrapping those changes what they
 # mean. A list item continues under its own text; a quote continues as a quote.
@@ -54,12 +161,12 @@ function slurp(v,   f, l, s, n, r) {
 # right trade for a reader that truncates long lines, the wrong one for a file on disk.
 fnd_wrap() {
     _fw_mode=${1:-write}
-    LC_ALL=C awk -v W="$FND_WIDTH" -v mode="$_fw_mode" '
+    if [ "$_fw_mode" = write ]; then fnd_join; else cat; fi |
+    LC_ALL=C awk -v W="$FND_WIDTH" -v mode="$_fw_mode" "$FND_FENCE"'
         function clen(s,  t) { t = s; gsub(/[\200-\277]/, "", t); return length(t) }
         NR == 1 && $0 == "---" { fm = 1; print; next }
         fm { print; if ($0 == "---") fm = 0; next }
-        /^[ \t]*(```|~~~)/ { fence = !fence; print; next }
-        fence { print; next }
+        fenced($0) { print; next }
         /^[ \t]*$/ || /^[ \t]*<!--/ { print; next }
         mode != "read" && (/^[ \t]*\|/ || /^#/) { print; next }
         clen($0) <= W { print; next }
@@ -78,7 +185,10 @@ fnd_wrap() {
             for (i = 1; i <= n; i++) {
                 if (w[i] == "") continue
                 wl = clen(w[i])
-                if (!first && cur + 1 + wl > W) {
+                # A word that would read as markup at the start of a line stays on this one:
+                # «good - then» must not become a list item.
+                if (!first && cur + 1 + wl > W &&
+                    w[i] !~ /^([-+*]|#+|[0-9]+[.)])$/ && w[i] !~ /^(>|\||```|~~~|---|===)/) {
                     print line
                     line = ind w[i]; cur = clen(ind) + wl
                     continue
@@ -97,8 +207,9 @@ FND_FILES='ARCHITECTURE.md CONVENTIONS.md DECISIONS.md STACK.md'
 # and its decision paragraph — «Decision:» or its older Russian equivalent, or the first
 # paragraph when the entry has no such label. The full text is one `fraim find` away.
 fnd_decisions_condensed() {
-    awk '
-        /^## / {
+    awk "$FND_FENCE"'
+        { c = fenced($0) }
+        !c && /^## / {
             if (h != "") flush()
             h = $0; got = ""; para = ""; first = ""; sup = ""; inpara = 0; next
         }
@@ -191,7 +302,7 @@ fnd_units_file() {
         ai/tasks/*|ai/backlog/*|ai/archive/tasks/*|ai/archive/backlog/*) _mode=whole ;;
         *) _mode=block ;;
     esac
-    awk -v file="$2" -v mode="$_mode" -v US="$FND_US" -v GS="$FND_GS" '
+    awk -v file="$2" -v mode="$_mode" -v US="$FND_US" -v GS="$FND_GS" "$FND_FENCE"'
         function emit() {
             if (buf != "") print file US head US buf
             buf = ""
@@ -200,6 +311,8 @@ fnd_units_file() {
         NR == 1 && $0 == "---" { fm = 1; next }
         fm { if ($0 == "---") fm = 0; next }
         mode == "whole" { if (head == "" && /^# /) head = substr($0, 3); add($0); next }
+        { c = fenced($0) }
+        c { if (mode != "section" || head != "") add($0); next }
         /^#+ / {
             if (mode == "section" && /^## /) { emit(); head = $0; sub(/^#+ /, "", head); add($0); next }
             if (mode == "block") { emit(); head = $0; sub(/^#+ /, "", head); next }
@@ -244,7 +357,8 @@ verb_find() {
 # --- arch: replace one section of the map -------------------------------------
 # The map is not append-only: a section is rewritten whole. The verb finds the heading,
 # replaces everything up to the next heading of the same or a higher level, and keeps
-# the rest of the file byte for byte. A heading that does not exist is a refusal that
+# the rest of the file byte for byte. `###` subsections belong to their section: they come
+# with the new body, and the ones it leaves out are named. A heading that does not exist is a refusal that
 # lists the ones that do — a typo would otherwise grow a second «Components» section.
 verb_arch() {
     _root=$1; shift
@@ -271,16 +385,19 @@ verb_arch() {
     [ -f "$_p" ] || die "$(t fnd_err_no_file file="$_file")"
     _body=$(verb_read_body) || die "$(t fnd_err_body_stdin section="$_sec")"
     [ -n "$(printf '%s' "$_body" | tr -d '[:space:]')" ] || die "$(t fnd_err_body_empty)"
-    printf '%s\n' "$_body" | grep -q '^#' &&
-        die "$(t fnd_err_body_headings)"
+    case $(printf '%s\n' "$_body" | fnd_body_fault) in
+        heading) die "$(t fnd_err_body_headings)" ;;
+        fence)   die "$(t fnd_err_body_fence)" ;;
+    esac
     if [ "$_new" = 1 ]; then lang_check "the section name" "$_sec"; fi
     lang_check "the section body" "$_body"
 
-    _have=$(grep -c "^## $(printf '%s' "$_sec" | sed 's/[][\.*^$/]/\\&/g')\$" "$_p" || true)
+    fnd_lock "$_root"
+    _have=$(fnd_heads < "$_p" | grep -cxF -- "## $_sec" || true)
     if [ "$_new" = 1 ]; then
         [ "$_have" -eq 0 ] || die "$(t fnd_err_section_exists file="$_file" section="$_sec")"
     elif [ "$_have" -eq 0 ]; then
-        _list=$(sed -n 's/^## //p' "$_p" | sed 's/^/  · /')
+        _list=$(fnd_heads < "$_p" | sed -n 's/^## /  · /p')
         die "$(t fnd_err_no_section list="$_list" file="$_file" section="$_sec")"
     elif [ "$_have" -gt 1 ]; then
         die "$(t fnd_err_section_dup count="$_have" file="$_file" section="$_sec")"
@@ -293,24 +410,32 @@ verb_arch() {
     else
         # The body goes through a file, not -v or ENVIRON (see fnd_text_file).
         _bf=$(fnd_text_file "$_wrapped") || die "$(t fnd_err_tmp)"
-        FND_HEAD="## $_sec" FND_BODY_FILE=$_bf awk "$FND_SLURP"'
+        FND_HEAD="## $_sec" FND_BODY_FILE=$_bf awk "$FND_SLURP$FND_FENCE"'
             BEGIN { h = ENVIRON["FND_HEAD"]; body = slurp("FND_BODY_FILE") }
-            $0 == h { print; print body; print ""; skip = 1; next }
-            skip && /^#{1,2} / { skip = 0 }
+            { c = fenced($0) }
+            !c && $0 == h { print; print body; print ""; skip = 1; next }
+            skip && !c && /^##? / { skip = 0 }
             skip { next }
             { print }
         ' "$_p" > "$_tmp"
         _rc=$?; rm -f "$_bf"; [ "$_rc" -eq 0 ]
     fi || { rm -f "$_tmp"; die "$(t fnd_err_write file="$_file")"; }
-    # Every other heading must survive. A rewrite that loses one is a bug in this verb,
+    # Every other section heading must survive. A rewrite that loses one is a bug in this verb,
     # and the file is left as it was rather than saved half-right.
-    _before=$(grep '^#' "$_p" | sort); _after=$(grep '^#' "$_tmp" | sort)
+    _before=$(fnd_heads < "$_p" | grep '^##\{0,1\} ' || true)
+    _after=$(fnd_heads < "$_tmp" | grep '^##\{0,1\} ' || true)
     if [ "$_new" = 0 ] && [ "$_before" != "$_after" ]; then
         rm -f "$_tmp"; die "$(t fnd_err_headings_touched file="$_file")"
     fi
-    mv "$_tmp" "$_p" || die "$(t fnd_err_write file="$_file")"
+    _subs=$(fnd_heads < "$_tmp" | grep '^###' || true)
+    _lost=$(fnd_heads < "$_p" | grep '^###' | while IFS= read -r _l; do
+        printf '%s\n' "$_subs" | grep -qxF -- "$_l" || printf '%s\n' "$_l"
+    done | sed 's/^#* //' | paste -s -d ';' - | sed 's/;/; /g')
+    fnd_put "$_tmp" "$_p" || die "$(t fnd_err_write file="$_file")"
     _fa_msg=fnd_arch_replaced; [ "$_new" = 1 ] && _fa_msg=fnd_arch_added
     ok "$(t "$_fa_msg" file="$_file" section="$_sec")"
+    [ -z "$_lost" ] || warn "$(t fnd_arch_dropped list="$_lost")"
+    fnd_unstub "$_p" "$_file"
     dim "  $(t fnd_arch_unsaved file="$_file")"
 }
 
@@ -322,7 +447,7 @@ verb_arch() {
 FND_MOVED=
 
 fnd_decision_matches() {
-    grep '^## ' "$1" | grep -F -- "$2" || true
+    fnd_heads < "$1" | grep '^## ' | grep -F -- "$2" || true
 }
 
 fnd_move_decision() {
@@ -331,13 +456,15 @@ fnd_move_decision() {
     mkdir -p "$_md_root/ai/archive" || return 1
     # The heading is short and travels through ENVIRON, not -v: awk -v expands backslash
     # escapes. The entry can be long and travels through a file (see fnd_text_file).
-    _md_entry=$(FND_HEAD=$_md_head awk 'BEGIN { h = ENVIRON["FND_HEAD"] }
-        $0 == h { f = 1; print; next } f && /^## / { exit } f { print }' "$_md_src")
+    _md_entry=$(FND_HEAD=$_md_head awk "$FND_FENCE"'BEGIN { h = ENVIRON["FND_HEAD"] }
+        { c = fenced($0) }
+        !c && $0 == h { f = 1; print; next } f && !c && /^## / { exit } f { print }' "$_md_src")
     [ -n "$_md_entry" ] || return 1
     _md_ef=$(fnd_text_file "$_md_entry") || return 1
-    FND_HEAD=$_md_head awk 'BEGIN { h = ENVIRON["FND_HEAD"] }
-        $0 == h { skip = 1; next } skip && /^## / { skip = 0 } skip { next } { print }' \
-        "$_md_src" > "$_md_src.fraim.tmp" && mv "$_md_src.fraim.tmp" "$_md_src" ||
+    FND_HEAD=$_md_head awk "$FND_FENCE"'BEGIN { h = ENVIRON["FND_HEAD"] }
+        { c = fenced($0) }
+        !c && $0 == h { skip = 1; next } skip && !c && /^## / { skip = 0 } skip { next } { print }' \
+        "$_md_src" > "$_md_src.fraim.tmp" && fnd_put "$_md_src.fraim.tmp" "$_md_src" ||
         { rm -f "$_md_ef"; return 1; }
     if [ ! -f "$_md_log" ]; then
         printf '# DECISIONS — archive (append-only)\n\n> Superseded entries moved out of DECISIONS.md, newest on top.\n' > "$_md_log"

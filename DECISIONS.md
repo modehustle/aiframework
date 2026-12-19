@@ -3,6 +3,35 @@
 > Newest on top. One entry per decision. Never rewrite history — supersede with a new
 > entry, or relocate stale entries to `ai/archive/decisions_log.md` via `/prune`.
 
+## 2026-12-19 — the write verbs leave what is around the text intact, and a save point is exactly its paths
+
+Context: an audit in a sandbox found verbs that reported success and left a wrong file. `fraim arch`
+took a `#` line of a code block for a heading and kept the tail of the old section; a table row
+copied from `fraim brief`, which wraps it for reading, was written back broken (over a hundred extra
+lines across the maps of four live projects); `fraim commit` took along whatever else was staged and
+skipped a mistyped or deleted path in silence; writers at the same moment failed on one temp file; a
+quote the wrapper broke over two lines was refused as not English.
+
+Decision: (1) Headings are looked for outside code blocks in every reader and writer of the
+foundation. (2) `arch` accepts `###` subsections and names those the new body dropped; `#` and `##`
+are refused, in `decide` too; a code block left open is refused. (3) Every write joins table rows
+wrapped by `brief`; the wrapper never starts a line with a word that reads as markup. (4) Foundation
+writes and `fraim commit` take turns through a lock in the git directory; a lock of a dead process
+is taken over. (5) `fraim commit` settles every path first — relative to the caller, then to the
+project root — and refuses a missing or ignored one; it commits those paths only, deletions
+included, and says when nothing changed. While a merge or a cherry-pick is being finished the whole
+index is committed, because git allows nothing else. (6) The language check measures a quote across
+line breaks, and in a diff accepts half of one. (7) The «unfilled» marker goes with the last
+template placeholder. (8) `decide` refuses an unknown flag; in `pitfall` an indented line continues
+the lesson above.
+
+Alternatives: not wrapping table rows in `brief` rejected — readers cut long lines, which is why it
+wraps them; never breaking inside a quote rejected — long quotes make long lines, and hand-wrapped
+text would still be refused; refusing to drop a `###` subsection rejected — a section is rewritten
+whole, and the old text is in git.
+
+Consequences: a script that relied on `fraim commit` ignoring missing paths now gets exit 2.
+
 ## 2026-10-31 — a build is one round planned from the board: no waves, the card feeds the brief, directories as paths, a contract section, the round's cards closed in the acceptance merge
 > Supersedes: 2026-09-09 — the fleet gets order: waves, a per-wave barrier, and a collect stage
 

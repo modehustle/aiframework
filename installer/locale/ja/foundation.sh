@@ -14,7 +14,9 @@ M_fnd_err_pitfall_line='教訓は 1 行として追加します: fraim pitfall "
 M_fnd_err_no_file='{file} がありません'
 M_fnd_err_body_stdin='セクションの本文は標準入力で渡します: fraim arch "{section}" <<'\''EOF'\'' … EOF'
 M_fnd_err_body_empty='セクションの本文が空です'
-M_fnd_err_body_headings='セクションの本文に見出しは含められません。1 回の呼び出しで 1 セクションです'
+M_fnd_err_body_headings='セクションの本文に # や ## の見出しは含められません。1 回の呼び出しで 1 セクションです。### の小見出しは使えます'
+M_fnd_err_body_fence='本文のコードブロックが閉じられていません。ファイルのそれ以降がすべてコードとして読まれてしまいます'
+M_fnd_err_lock='別の fraim コマンドがこのプロジェクトに書き込み中です: {path}。何も実行されていなければ、このディレクトリを削除してください'
 M_fnd_err_section_exists='セクション「{section}」は {file} にすでにあります。--new を付けなければ置き換えられます'
 M_fnd_err_no_section='{file} にセクション「{section}」はありません。あるのは:
 {list}
@@ -25,3 +27,5 @@ M_fnd_err_headings_touched='編集が {file} の他の見出しに及んだた�
 M_fnd_arch_added='{file} ← セクション「{section}」を追加しました'
 M_fnd_arch_replaced='{file} ← セクション「{section}」を置き換えました'
 M_fnd_arch_unsaved='まだ保存されていません: {file} を fraim commit に含めてください'
+M_fnd_arch_dropped='新しい本文に含まれていない小見出し: {list}'
+M_fnd_stub_done='{file}: テンプレートの内容が残っていないため、「未記入」の印を外しました'

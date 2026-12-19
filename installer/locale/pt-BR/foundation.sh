@@ -14,7 +14,9 @@ M_fnd_err_pitfall_line='lições são adicionadas como uma linha: fraim pitfall 
 M_fnd_err_no_file='{file} não existe'
 M_fnd_err_body_stdin='o corpo da seção vem pelo stdin: fraim arch "{section}" <<'\''EOF'\'' … EOF'
 M_fnd_err_body_empty='o corpo da seção está vazio'
-M_fnd_err_body_headings='o corpo da seção não pode ter títulos — uma seção por chamada'
+M_fnd_err_body_headings='o corpo da seção não pode ter títulos # ou ## — uma seção por chamada; subseções ### são permitidas'
+M_fnd_err_body_fence='um bloco de código do texto não foi fechado: tudo depois dele no arquivo seria lido como código'
+M_fnd_err_lock='outro comando do fraim está gravando neste projeto e ainda não terminou: {path}. Se nada estiver em execução, apague esse diretório'
 M_fnd_err_section_exists='a seção «{section}» já existe em {file} — sem --new ela é substituída'
 M_fnd_err_no_section='{file} não tem a seção «{section}». Existem:
 {list}
@@ -25,3 +27,5 @@ M_fnd_err_headings_touched='a edição alterou outros títulos de {file} — nad
 M_fnd_arch_added='{file} ← seção «{section}» adicionada'
 M_fnd_arch_replaced='{file} ← seção «{section}» substituída'
 M_fnd_arch_unsaved='ainda não salvo: inclua {file} no seu fraim commit'
+M_fnd_arch_dropped='subseções que o novo texto não tem mais: {list}'
+M_fnd_stub_done='{file}: não resta nada do modelo, a marca «não preenchido» foi removida'

@@ -186,6 +186,9 @@ M_cli_commit_usage='用法：fraim commit KIND TEXT PATH...（路径必填——
 M_cli_commit_err_kind='类型必须是一个小写单词：task、deploy、onboard、archive…'
 M_cli_commit_err_no_git='这里没有 git——保存点无处可放'
 M_cli_commit_failed='提交失败'
+M_cli_commit_err_path='磁盘和 git 中都没有这个文件：{path}。没有提交任何内容'
+M_cli_commit_err_ignored='git 忽略了这个路径（.gitignore）：{path}。没有提交任何内容'
+M_cli_commit_nothing='没有要保存的内容：这些路径自上一个保存点以来没有变化'
 
 # dispatch
 M_cli_disp_usage='用法：fraim dispatch PLAN（或 check / prepare / collect / verify / accept / list）'

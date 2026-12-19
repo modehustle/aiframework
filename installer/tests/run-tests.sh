@@ -1207,6 +1207,134 @@ check "supersede moves an entry over 128 KiB" \
 (cd "$BIGP" && sed 's/^- //' "$BIGB" | "$FRAIM" pitfall >/dev/null 2>&1)
 check "pitfall appends lines over 128 KiB" "$?$(grep -c '^- item' "$BIGP/CONVENTIONS.md")" "04000"
 
+# --- the write verbs do not damage what is around the text -------------------
+# Each of these was a live failure: the verb said «done» and the file was wrong.
+WV="$SANDBOX/writeverbs"; mkdir -p "$WV"
+(cd "$WV" && git init -q . && "$FRAIM" scaffold . >/dev/null 2>&1)
+wv_seed() {
+    cat > "$WV/ARCHITECTURE.md" <<'EOF'
+# ARCHITECTURE — wv
+
+## Stack
+run it:
+```sh
+# install deps
+## build
+make
+```
+old tail
+
+## Data
+intro
+### Users
+u
+### Orders
+o
+
+## Flow
+flow
+EOF
+    (cd "$WV" && git add -A && git commit -qm "seed $1" >/dev/null 2>&1) || :
+}
+wv() { (cd "$WV" && "$FRAIM" "$@" 2>&1); }
+wv_seed 1
+
+printf 'new stack\n' | wv arch "Stack" >/dev/null
+check "arch replaces a section whose code block holds # lines whole" \
+      "$(grep -c 'install deps\|old tail\|## build' "$WV/ARCHITECTURE.md")$(grep -c '^## Data$' "$WV/ARCHITECTURE.md")" "01"
+printf 'x\n```sh\n# a comment\nls\n```\n' | wv arch "Stack" >/dev/null
+check "arch accepts a code block with # comments" "$(grep -c '^# a comment$' "$WV/ARCHITECTURE.md")" "1"
+printf 'x\n```sh\nls\n' | wv arch "Stack" >/dev/null
+check "arch refuses a code block left open" "$?" "2"
+OUTW=$(printf 'new\n### Users\nu2\n' | wv arch "Data"); RCW=$?
+check "arch rewrites a section with ### subsections" "$RCW$(grep -c '^u2$' "$WV/ARCHITECTURE.md")$(grep -c '^## Flow$' "$WV/ARCHITECTURE.md")" "011"
+case $OUTW in *Orders*) ok "arch names the subsection the new body dropped" ;; *) bad "arch names the subsection the new body dropped" "$OUTW" ;; esac
+
+# A table read in brief and written back is the same table.
+wv_seed 2
+WIDE="| api | $(printf 'serves many things %.0s' $(seq 1 14))| last cell of a row long enough to be wrapped more than once by the reader |"
+printf '| part | does | more |\n|---|---|---|\n%s\n| db | stores | x |\n' "$WIDE" | wv arch "Flow" >/dev/null
+cp "$WV/ARCHITECTURE.md" "$SANDBOX/wv.table"
+wv brief | awk '/^=== CONVENTIONS/ { exit } f { print } /^## Flow$/ { f = 1 }' > "$SANDBOX/wv.body"
+check "brief did wrap the row (the fixture is honest)" "$(grep -c '^    ' "$SANDBOX/wv.body" | awk '{ print ($1 > 1) }')" "1"
+wv arch "Flow" < "$SANDBOX/wv.body" >/dev/null
+check "a table copied from brief is written back unbroken" "$(grep -cxF "$WIDE" "$WV/ARCHITECTURE.md")" "1"
+
+LONGD="The worker keeps the queue in memory until the process ends and the state of it is all gone for now - then"
+printf '%s it starts\n' "$LONGD" | wv arch "Flow" >/dev/null
+check "wrapping does not start a line with a list marker" "$(grep -c '^- then' "$WV/ARCHITECTURE.md")" "0"
+
+# A quote the wrapper broke over two lines is still a quote.
+printf 'The operator sees the board and the agent reads the rest of it: the human said «сделай так чтобы всё работало быстро и без ошибок всегда» and we do\n' | wv arch "Flow" >/dev/null
+wv commit docs "a quote over two lines" ARCHITECTURE.md >/dev/null
+check "a quote broken by wrapping passes the commit check" "$?" "0"
+sed 's/без ошибок/совсем без ошибок/' "$WV/ARCHITECTURE.md" > "$SANDBOX/wv.t" && cp "$SANDBOX/wv.t" "$WV/ARCHITECTURE.md"
+wv commit docs "only the second line of the quote changed" ARCHITECTURE.md >/dev/null
+check "half of a quote in the diff passes too" "$?" "0"
+printf '\nВесь этот абзац написан по-русски и цитаты здесь нет.\n' >> "$WV/ARCHITECTURE.md"
+wv commit docs "not a quote" ARCHITECTURE.md >/dev/null
+check "unquoted Russian is still refused" "$?" "2"
+(cd "$WV" && git checkout -q .)
+
+# decide
+printf 'Decision: a.\n\n## Details\nmore\n' | wv decide "two in one" >/dev/null
+check "decide refuses a ## heading in the body" "$?$(grep -c 'two in one' "$WV/DECISIONS.md")" "20"
+printf 'Decision: a.\n\n```sh\n## not a heading\n```\n' | wv decide "with code" >/dev/null
+check "decide accepts ## inside a code block" "$?" "0"
+printf 'Decision: b.\n' | wv decide "after code" --supersedes "with code" >/dev/null
+check "superseding moves an entry with a code block whole" \
+      "$(grep -c 'not a heading' "$WV/DECISIONS.md")$(grep -c 'not a heading' "$WV/ai/archive/decisions_log.md")" "01"
+printf 'Decision: c.\n' | wv decide "typo flag" --supersede "after code" >/dev/null
+check "decide refuses an unknown flag" "$?$(grep -c 'typo flag' "$WV/DECISIONS.md")" "20"
+
+# pitfall
+printf -- '- one lesson that\n  goes on here\n- another\n' | wv pitfall >/dev/null
+check "a wrapped lesson stays one lesson" "$(grep -c '^- one lesson that goes on here$' "$WV/CONVENTIONS.md")$(grep -c '^- another$' "$WV/CONVENTIONS.md")" "11"
+
+# The scaffold marker leaves with the last placeholder, not before.
+STB="$SANDBOX/stub"; mkdir -p "$STB"; (cd "$STB" && git init -q . && "$FRAIM" scaffold . >/dev/null 2>&1)
+for s in "Purpose & scope" "Stack" "Components & responsibilities" "Data model (key entities)" "Data flow" "External interfaces"; do
+    printf 'filled\n' | (cd "$STB" && "$FRAIM" arch "$s" >/dev/null 2>&1)
+done
+check "the marker stays while a placeholder is left" "$(grep -c 'fraim:stub' "$STB/ARCHITECTURE.md")" "1"
+printf 'filled\n' | (cd "$STB" && "$FRAIM" arch "Deployment" >/dev/null 2>&1)
+check "the marker goes with the last placeholder" "$(grep -c 'fraim:stub' "$STB/ARCHITECTURE.md")" "0"
+
+# Writers at once: nobody is lost, nobody fails.
+(cd "$WV" && git add -A && git commit -qm wv >/dev/null 2>&1)
+for i in 1 2 3 4 5 6; do
+    ( cd "$WV"; printf 'Decision: n%s.\n' "$i" | "$FRAIM" decide "parallel $i" >/dev/null 2>&1 ) &
+done
+wait
+check "six decisions written at once are all there" "$(grep -c '^## .* — parallel [1-6]$' "$WV/DECISIONS.md")" "6"
+check "the lock is released" "$(ls -d "$WV/.git/fraim.lock" 2>/dev/null | wc -l | tr -d ' ')" "0"
+mkdir "$WV/.git/fraim.lock"; (exit 0) & DEADPID=$!; wait "$DEADPID"; echo "$DEADPID" > "$WV/.git/fraim.lock/pid"
+printf 'Decision: d.\n' | wv decide "after a crash" >/dev/null
+check "a lock left by a dead process is taken over" "$?" "0"
+
+# commit: exactly the named paths, or a refusal.
+(cd "$WV" && git add -A && git commit -qm wv2 >/dev/null 2>&1; mkdir -p src "app/[id]"; echo a > src/a; echo b > mine.txt
+ echo c > "app/[id]/page.tsx"; git add -A; git commit -qm files; echo foreign > foreign.txt; git add foreign.txt; echo b2 > mine.txt)
+wv commit fix "only mine" mine.txt >/dev/null
+check "commit leaves somebody else's staged file alone" \
+      "$(git -C "$WV" show --name-only --format= HEAD | tr '\n' ' ')$(git -C "$WV" diff --cached --name-only)" "mine.txt foreign.txt"
+echo b3 > "$WV/mine.txt"; H=$(git -C "$WV" rev-parse HEAD)
+wv commit fix "typo" mine.txt mime.txt >/dev/null
+check "commit refuses a path that does not exist, and commits nothing" "$?$([ "$H" = "$(git -C "$WV" rev-parse HEAD)" ] && echo same)" "2same"
+rm "$WV/mine.txt"; wv commit fix "drop mine" mine.txt >/dev/null
+check "commit saves a deletion" "$?$(git -C "$WV" show --name-status --format= HEAD | tr '\t' ' ')" "0D mine.txt"
+(cd "$WV" && git rm -q src/a && "$FRAIM" commit fix "drop a" src/a >/dev/null 2>&1)
+check "commit saves a deletion already staged" "$?$(git -C "$WV" show --name-status --format= HEAD | tr '\t' ' ')" "0D src/a"
+mkdir -p "$WV/src"; echo n > "$WV/src/n"; echo more >> "$WV/README.md"
+(cd "$WV/src" && "$FRAIM" commit fix "from below" n README.md >/dev/null 2>&1)
+check "commit from a subfolder takes local and root paths" "$?$(git -C "$WV" show --name-only --format= HEAD | tr '\n' ' ')" "0README.md src/n "
+echo c2 > "$WV/app/[id]/page.tsx"; wv commit fix "brackets" "app/[id]/page.tsx" >/dev/null
+check "a path with brackets is a file, not a pattern" "$?$(git -C "$WV" show --name-only --format= HEAD)" "0app/[id]/page.tsx"
+H=$(git -C "$WV" rev-parse HEAD); OUTW=$(wv commit fix "nothing" README.md); RCW=$?
+check "commit with nothing changed says so" "$RCW$([ -n "$OUTW" ] && echo said)$([ "$H" = "$(git -C "$WV" rev-parse HEAD)" ] && echo same)" "0saidsame"
+echo 'ign.txt' > "$WV/.gitignore"; echo i > "$WV/ign.txt"; wv commit fix "ignored" ign.txt >/dev/null
+check "commit refuses an ignored path" "$?" "2"
+
 # --- brief and find: the whole foundation and the whole entry ---------------
 B=$("$FRAIM" brief 2>/dev/null)
 check "brief ends with a completeness mark" "$(printf '%s\n' "$B" | tail -1 | grep -c 'nothing cut')" "1"

@@ -14,7 +14,9 @@ M_fnd_err_pitfall_line='las lecciones se añaden como una línea: fraim pitfall 
 M_fnd_err_no_file='no existe {file}'
 M_fnd_err_body_stdin='el cuerpo de la sección llega por stdin: fraim arch "{section}" <<'\''EOF'\'' … EOF'
 M_fnd_err_body_empty='el cuerpo de la sección está vacío'
-M_fnd_err_body_headings='el cuerpo de la sección no debe tener encabezados — una sección por llamada'
+M_fnd_err_body_headings='el cuerpo de la sección no debe tener encabezados # ni ## — una sección por llamada; las subsecciones ### sí valen'
+M_fnd_err_body_fence='un bloque de código del texto no está cerrado: todo lo que sigue en el archivo se leería como código'
+M_fnd_err_lock='otro comando de fraim está escribiendo en este proyecto y no ha terminado: {path}. Si no hay nada en marcha, borra ese directorio'
 M_fnd_err_section_exists='la sección «{section}» ya existe en {file} — sin --new se reemplaza'
 M_fnd_err_no_section='{file} no tiene la sección «{section}». Hay:
 {list}
@@ -25,3 +27,5 @@ M_fnd_err_headings_touched='la edición tocó otros encabezados de {file} — no
 M_fnd_arch_added='{file} ← sección «{section}» añadida'
 M_fnd_arch_replaced='{file} ← sección «{section}» reemplazada'
 M_fnd_arch_unsaved='aún sin guardar: añade {file} a tu fraim commit'
+M_fnd_arch_dropped='subsecciones que el nuevo texto ya no tiene: {list}'
+M_fnd_stub_done='{file}: no queda nada de la plantilla, se quitó la marca «sin rellenar»'

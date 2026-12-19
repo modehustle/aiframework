@@ -61,6 +61,7 @@ M_verbs_decide_no_file='there is no DECISIONS.md — run fraim scaffold first, t
 M_verbs_decide_no_title='the decision needs a title'
 M_verbs_decide_usage='the decision body comes on stdin:  fraim decide "TITLE" <<'\''EOF'\'' … EOF'
 M_verbs_decide_empty='the decision body is empty'
+M_verbs_decide_headings='the decision body must not have # or ## headings: each would read as a separate decision. One call per decision; ### is fine'
 M_verbs_decide_ambiguous='«{title}» matches {count} entries — be more specific:'
 M_verbs_decide_archive_failed='could not move the superseded entry into the archive'
 M_verbs_decide_moved='the superseded entry moved to ai/archive/decisions_log.md: {title}'

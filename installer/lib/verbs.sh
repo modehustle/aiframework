@@ -67,6 +67,42 @@ verb_archive() {
         warn "$(t verbs_commit_failed)"
 }
 
+# Is there a file git tracks — in the index or in the last commit — at this path or under it?
+verb_git_knows() {
+    [ -n "$(git --literal-pathspecs -C "$1" ls-files -- "$2" 2>/dev/null | head -1)" ] ||
+        [ -n "$(git -C "$1" ls-tree -r --name-only HEAD -- "$2" 2>/dev/null | head -1)" ]
+}
+
+# A path as the caller typed it → relative to the project root. Relative to where the caller
+# stands first; then to the root, because that is how the verbs themselves name files («add
+# ARCHITECTURE.md to your fraim commit»). Fails when there is no such file, now or in git.
+verb_commit_path() {
+    _cp_root=$1; _cp_cwd=$2; _cp_p=$3
+    case $_cp_p in
+        /*) set -- "$_cp_p" ;;
+        *)  set -- "$_cp_cwd/$_cp_p" "$_cp_root/$_cp_p" ;;
+    esac
+    for _cp_c in "$@"; do
+        _cp_r=$(P=$_cp_c R=$_cp_root awk 'BEGIN {
+            n = split(ENVIRON["P"], a, "/"); k = 0
+            for (i = 1; i <= n; i++) {
+                if (a[i] == "" || a[i] == ".") continue
+                if (a[i] == "..") { if (k) k--; continue }
+                b[++k] = a[i]
+            }
+            p = ""; for (i = 1; i <= k; i++) p = p "/" b[i]
+            r = ENVIRON["R"]
+            if (p == r) print "."
+            else if (index(p, r "/") == 1) print substr(p, length(r) + 2)
+        }')
+        [ -n "$_cp_r" ] || continue
+        if [ -e "$_cp_root/$_cp_r" ] || [ -L "$_cp_root/$_cp_r" ] || verb_git_knows "$_cp_root" "$_cp_r"; then
+            printf '%s\n' "$_cp_r"; return 0
+        fi
+    done
+    return 1
+}
+
 # One commit format for the whole system. Kinds mirror the procedures that produce them.
 verb_commit() {
     _root=$1; _kind=$2; _text=$3
@@ -74,15 +110,30 @@ verb_commit() {
     verb_is_git "$_root" || return 0
     config_is_on commit_verbs "$_root" || { dim "  $(t verbs_commit_off)"; return 0; }
     [ $# -gt 0 ] || return 0
+    # Only the paths git has something to say about: on disk, in the index, or in the last
+    # commit (a deleted file is a change too). Names are literal — `[id].tsx` is a file.
+    VERB_COMMITTED=0
     for _p in "$@"; do
-        [ -e "$_root/$_p" ] || continue
-        git -C "$_root" add -- "$_p" >/dev/null 2>&1 || true
+        shift
+        git --literal-pathspecs -C "$_root" add -A -- "$_p" >/dev/null 2>&1 || true
+        verb_git_knows "$_root" "$_p" && set -- "$@" "$_p"
     done
-    git -C "$_root" diff --cached --quiet 2>/dev/null && return 0
+    [ $# -gt 0 ] || return 0
+    git --literal-pathspecs -C "$_root" diff --cached --quiet -- "$@" 2>/dev/null && return 0
+    # The commit takes these paths and nothing else: whatever somebody else has staged stays
+    # staged. Git allows no partial commit while a merge or a cherry-pick is being finished;
+    # there the whole index is the commit.
+    if git -C "$_root" rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1 ||
+       git -C "$_root" rev-parse -q --verify CHERRY_PICK_HEAD >/dev/null 2>&1; then
+        set --
+    else
+        set -- -- "$@"
+    fi
     # The trailer is what lets `fraim undo` tell our save points from everyone else's,
     # mechanically, in a repository we may not own. It stays out of the subject line,
     # so `git log --oneline` reads exactly as before.
-    git -C "$_root" commit -q -m "$_kind: $_text" -m "fraim: $(fraim_version)" || return 1
+    git --literal-pathspecs -C "$_root" commit -q -m "$_kind: $_text" -m "fraim: $(fraim_version)" "$@" || return 1
+    VERB_COMMITTED=1
     ok "$(t verbs_committed subject="$_kind: $_text")"
 }
 
@@ -360,9 +411,14 @@ verb_decide() {
     _body=$(verb_read_body) ||
         die "$(t verbs_decide_usage)"
     [ -n "$(printf '%s' "$_body" | tr -d '[:space:]')" ] || die "$(t verbs_decide_empty)"
+    case $(printf '%s\n' "$_body" | fnd_body_fault) in
+        heading) die "$(t verbs_decide_headings)" ;;
+        fence)   die "$(t fnd_err_body_fence)" ;;
+    esac
     lang_check "the decision title" "$_title"
     lang_check "the decision body" "$_body"
     _body=$(printf '%s\n' "$_body" | fnd_wrap)
+    fnd_lock "$_root"
 
     # Superseding by name moves the old entry to the archive (foundation.sh). Resolved
     # BEFORE anything is written: an ambiguous name is a refusal, not a guess, and the
@@ -396,11 +452,12 @@ $(printf '%s\n' "$_m" | sed 's/^## /  · /')"
     # body that quotes a regex or a Windows path would be silently rewritten. The body can
     # be long and travels through a file (fnd_text_file in foundation.sh).
     _bf=$(fnd_text_file "$_body") || die "$(t fnd_err_tmp)"
-    FND_ENTRY=$_entry FND_BODY_FILE=$_bf FND_SUP=$_supersedes FND_STUB=$SCAFFOLD_STUB awk "$FND_SLURP"'
+    FND_ENTRY=$_entry FND_BODY_FILE=$_bf FND_SUP=$_supersedes FND_STUB=$SCAFFOLD_STUB awk "$FND_SLURP$FND_FENCE"'
         BEGIN { entry = ENVIRON["FND_ENTRY"]; body = slurp("FND_BODY_FILE")
                 sup = ENVIRON["FND_SUP"]; stub = ENVIRON["FND_STUB"] }
         index($0, stub) { next }
-        !done && /^## / {
+        { c = fenced($0) }
+        !done && !c && /^## / {
             print entry
             if (sup != "") print "> Supersedes: " sup
             print ""
@@ -420,7 +477,7 @@ $(printf '%s\n' "$_m" | sed 's/^## /  · /')"
         }
     ' "$_file" > "$_tmp" || { rm -f "$_tmp" "$_bf"; die "$(t verbs_err_write file=DECISIONS.md)"; }
     rm -f "$_bf"
-    mv "$_tmp" "$_file" || die "$(t verbs_err_write file=DECISIONS.md)"
+    fnd_put "$_tmp" "$_file" || die "$(t verbs_err_write file=DECISIONS.md)"
 
     ok "DECISIONS.md ← $_entry"
     if [ -n "$_match" ]; then
@@ -440,13 +497,21 @@ verb_pitfall() {
     grep -q "^$_head\$" "$_file" || die "$(t verbs_pitfall_no_section section="$_head")"
 
     if [ $# -gt 0 ]; then
-        _lines=$(for _l in "$@"; do printf '%s\n' "$_l"; done)
+        _lines=$(for _l in "$@"; do printf '%s\n' "$_l" | tr '\n' ' '; printf '\n'; done | sed 's/ *$//')
     else
         _lines=$(verb_read_body) ||
             die "$(t verbs_pitfall_usage)"
     fi
+    # A line is a lesson. An indented line continues the one above it — a lesson wrapped by
+    # its author is still one lesson — and a bullet the caller typed is not doubled.
+    _lines=$(printf '%s\n' "$_lines" | awk '
+        /^[ \t]*$/ { next }
+        have && /^[ \t]/ && !/^[ \t]*[-*] / { sub(/^[ \t]+/, ""); row = row " " $0; next }
+        { if (have) print row; sub(/^[ \t]*[-*] /, ""); sub(/^[ \t]+/, ""); row = $0; have = 1 }
+        END { if (have) print row }')
     [ -n "$(printf '%s' "$_lines" | tr -d '[:space:]')" ] || die "$(t verbs_pitfall_empty)"
     lang_check "the pitfall" "$_lines"
+    fnd_lock "$_root"
 
     _tmp="$_file.fraim.tmp"
     _items=$(printf '%s\n' "$_lines" | grep '[^[:space:]]' | sed 's/^/- /' | fnd_wrap)
@@ -470,7 +535,7 @@ verb_pitfall() {
         END { if (inside && !done) print items }
     ' "$_file" > "$_tmp" || { rm -f "$_tmp" "$_if"; die "$(t verbs_err_write file=CONVENTIONS.md)"; }
     rm -f "$_if"
-    mv "$_tmp" "$_file" || die "$(t verbs_err_write file=CONVENTIONS.md)"
+    fnd_put "$_tmp" "$_file" || die "$(t verbs_err_write file=CONVENTIONS.md)"
 
     _n=$(printf '%s\n' "$_lines" | grep -c '[^[:space:]]')
     ok "$(tp "$_n" verbs_pitfall_added section="$_head")"

@@ -14,7 +14,9 @@ M_fnd_err_pitfall_line='уроки дописываются строкой: frai
 M_fnd_err_no_file='нет {file}'
 M_fnd_err_body_stdin='тело раздела приходит потоком: fraim arch "{section}" <<'\''EOF'\'' … EOF'
 M_fnd_err_body_empty='тело раздела пустое'
-M_fnd_err_body_headings='в теле раздела не должно быть заголовков — один раздел за вызов'
+M_fnd_err_body_headings='в теле раздела не должно быть заголовков # и ## — один раздел за вызов; подразделы ### можно'
+M_fnd_err_body_fence='блок кода в тексте не закрыт — всё после него в файле читалось бы как код'
+M_fnd_err_lock='другая команда fraim пишет в этот проект и ещё не закончила: {path}. Если ничего не запущено, удали эту папку'
 M_fnd_err_section_exists='раздел «{section}» в {file} уже есть — без --new он заменяется'
 M_fnd_err_no_section='в {file} нет раздела «{section}». Есть:
 {list}
@@ -25,3 +27,5 @@ M_fnd_err_headings_touched='правка задела другие заголо�
 M_fnd_arch_added='{file} ← раздел «{section}» добавлен'
 M_fnd_arch_replaced='{file} ← раздел «{section}» заменён'
 M_fnd_arch_unsaved='запись не сохранена: добавь {file} в свой fraim commit'
+M_fnd_arch_dropped='подразделы, которых в новом тексте больше нет: {list}'
+M_fnd_stub_done='{file}: от шаблона ничего не осталось, метка «не заполнено» снята'

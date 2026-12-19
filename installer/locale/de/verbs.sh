@@ -61,6 +61,7 @@ M_verbs_decide_no_file='es gibt kein DECISIONS.md — führe zuerst fraim scaffo
 M_verbs_decide_no_title='die Entscheidung braucht einen Titel'
 M_verbs_decide_usage='der Text der Entscheidung kommt über stdin:  fraim decide "TITLE" <<'\''EOF'\'' … EOF'
 M_verbs_decide_empty='der Text der Entscheidung ist leer'
+M_verbs_decide_headings='der Entscheidungstext darf keine Überschriften mit # oder ## enthalten: jede würde als eigene Entscheidung gelesen. Eine Entscheidung pro Aufruf; ### ist erlaubt'
 M_verbs_decide_ambiguous='«{title}» passt auf {count} Einträge — sei genauer:'
 M_verbs_decide_archive_failed='der ersetzte Eintrag konnte nicht ins Archiv verschoben werden'
 M_verbs_decide_moved='der ersetzte Eintrag wurde nach ai/archive/decisions_log.md verschoben: {title}'

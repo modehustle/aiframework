@@ -14,7 +14,9 @@ M_fnd_err_pitfall_line='Lektionen werden als Zeile ergänzt: fraim pitfall "…"
 M_fnd_err_no_file='kein {file}'
 M_fnd_err_body_stdin='der Abschnittstext kommt über stdin: fraim arch "{section}" <<'\''EOF'\'' … EOF'
 M_fnd_err_body_empty='der Abschnittstext ist leer'
-M_fnd_err_body_headings='der Abschnittstext darf keine Überschriften enthalten — ein Abschnitt pro Aufruf'
+M_fnd_err_body_headings='der Abschnittstext darf keine Überschriften mit # oder ## enthalten — ein Abschnitt pro Aufruf; Unterabschnitte mit ### sind erlaubt'
+M_fnd_err_body_fence='ein Codeblock im Text ist nicht geschlossen — alles danach in der Datei würde als Code gelesen'
+M_fnd_err_lock='ein anderer fraim-Befehl schreibt gerade in dieses Projekt und ist noch nicht fertig: {path}. Läuft nichts mehr, lösche dieses Verzeichnis'
 M_fnd_err_section_exists='der Abschnitt «{section}» existiert bereits in {file} — ohne --new wird er ersetzt'
 M_fnd_err_no_section='{file} hat keinen Abschnitt «{section}». Vorhanden sind:
 {list}
@@ -25,3 +27,5 @@ M_fnd_err_headings_touched='die Änderung hat andere Überschriften von {file} b
 M_fnd_arch_added='{file} ← Abschnitt «{section}» hinzugefügt'
 M_fnd_arch_replaced='{file} ← Abschnitt «{section}» ersetzt'
 M_fnd_arch_unsaved='noch nicht gesichert: nimm {file} in dein fraim commit auf'
+M_fnd_arch_dropped='Unterabschnitte, die der neue Text nicht mehr enthält: {list}'
+M_fnd_stub_done='{file}: von der Vorlage ist nichts mehr übrig, die Markierung «nicht ausgefüllt» ist entfernt'

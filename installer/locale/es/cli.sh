@@ -187,6 +187,9 @@ M_cli_commit_usage='uso: fraim commit TIPO TEXTO RUTA... (las rutas son obligato
 M_cli_commit_err_kind='el tipo debe ser una sola palabra en minúsculas: task, deploy, onboard, archive…'
 M_cli_commit_err_no_git='aquí no hay git — no hay dónde poner un punto de guardado'
 M_cli_commit_failed='el commit falló'
+M_cli_commit_err_path='no existe ese archivo, ni en el disco ni en git: {path}. No se hizo ningún commit'
+M_cli_commit_err_ignored='git ignora esta ruta (.gitignore): {path}. No se hizo ningún commit'
+M_cli_commit_nothing='nada que guardar: estas rutas no han cambiado desde el último punto de guardado'
 
 # dispatch
 M_cli_disp_usage='uso: fraim dispatch PLAN (o check / prepare / collect / verify / accept / list)'

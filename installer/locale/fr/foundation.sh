@@ -14,7 +14,9 @@ M_fnd_err_pitfall_line='les leçons s'\''ajoutent en une ligne : fraim pitfall "
 M_fnd_err_no_file='{file} introuvable'
 M_fnd_err_body_stdin='le corps de la section arrive sur stdin : fraim arch "{section}" <<'\''EOF'\'' … EOF'
 M_fnd_err_body_empty='le corps de la section est vide'
-M_fnd_err_body_headings='le corps de la section ne doit pas contenir de titres — une section par appel'
+M_fnd_err_body_headings='le corps de la section ne doit pas contenir de titres # ou ## — une section par appel ; les sous-sections ### sont admises'
+M_fnd_err_body_fence='un bloc de code du texte n'\''est pas fermé : tout ce qui suit dans le fichier serait lu comme du code'
+M_fnd_err_lock='une autre commande fraim écrit dans ce projet et n'\''a pas terminé : {path}. Si rien ne tourne, supprimez ce répertoire'
 M_fnd_err_section_exists='la section « {section} » existe déjà dans {file} — sans --new, elle est remplacée'
 M_fnd_err_no_section='{file} n'\''a pas de section « {section} ». Il y a :
 {list}
@@ -25,3 +27,5 @@ M_fnd_err_headings_touched='la modification a touché d'\''autres titres de {fil
 M_fnd_arch_added='{file} ← section « {section} » ajoutée'
 M_fnd_arch_replaced='{file} ← section « {section} » remplacée'
 M_fnd_arch_unsaved='pas encore sauvegardé : ajoutez {file} à votre fraim commit'
+M_fnd_arch_dropped='sous-sections absentes du nouveau texte : {list}'
+M_fnd_stub_done='{file} : il ne reste rien du modèle, la marque « non rempli » est retirée'

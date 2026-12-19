@@ -187,6 +187,9 @@ M_cli_commit_usage='usage : fraim commit KIND TEXT PATH... (les chemins sont obl
 M_cli_commit_err_kind='le type doit être un seul mot en minuscules : task, deploy, onboard, archive…'
 M_cli_commit_err_no_git='pas de git ici — rien où placer un point de sauvegarde'
 M_cli_commit_failed='le commit a échoué'
+M_cli_commit_err_path='ce fichier n'\''existe ni sur le disque ni dans git : {path}. Aucun commit n'\''a été fait'
+M_cli_commit_err_ignored='git ignore ce chemin (.gitignore) : {path}. Aucun commit n'\''a été fait'
+M_cli_commit_nothing='rien à sauvegarder : ces chemins n'\''ont pas changé depuis le dernier point de sauvegarde'
 
 # dispatch
 M_cli_disp_usage='usage : fraim dispatch PLAN (ou check / prepare / collect / verify / accept / list)'

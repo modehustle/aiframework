@@ -39,8 +39,14 @@ convenience in `install.sh`). Distribution: shell installer + Claude Code plugin
 - **foundation writes go through verbs**: `fraim decide` (newest on top; `--supersedes` naming one
   existing heading moves that entry whole to `ai/archive/decisions_log.md`), `fraim pitfall`,
   `fraim arch "<section>"` (replaces one `## ` section of ARCHITECTURE/CONVENTIONS/STACK, refuses
-  an unknown name, keeps every other heading). All of them wrap prose at 100 characters; tables,
-  code and headings are left alone on disk. `fraim brief` prints the whole foundation (decisions
+  an unknown name, keeps every other section; `###` subsections travel with the body, and dropped
+  ones are named). A heading is looked for outside code blocks only (`fenced` in `foundation.sh`).
+  All of them wrap prose at 100 characters; tables, code and headings are left alone on disk, and a
+  table row copied from `fraim brief` in its wrapped form is joined back (`fnd_join`). Writers take
+  turns through a lock in the git directory (`fnd_lock`). The «unfilled» marker leaves a file with
+  the last template placeholder. `fraim commit` records exactly the named paths, deletions included,
+  and refuses a path that does not exist or is ignored. `fraim brief` prints the whole foundation
+  (decisions
   condensed) with the verb list first and a completeness mark last; `fraim find KEY…` returns
   whole entries (a decision, a card, a list item, a table row, a paragraph) with their heading.
 - **backlog question** (`ai/backlog/<slug>.md`) — an open question the human chose to keep, not a

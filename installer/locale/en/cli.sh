@@ -187,6 +187,9 @@ M_cli_commit_usage='usage: fraim commit KIND TEXT PATH... (paths are required �
 M_cli_commit_err_kind='the kind must be one lowercase word: task, deploy, onboard, archive…'
 M_cli_commit_err_no_git='no git here — there is nothing to put a save point into'
 M_cli_commit_failed='the commit failed'
+M_cli_commit_err_path='there is no such file, neither on disk nor in git: {path}. Nothing was committed'
+M_cli_commit_err_ignored='git ignores this path (.gitignore): {path}. Nothing was committed'
+M_cli_commit_nothing='nothing to save: these paths have not changed since the last save point'
 
 # dispatch
 M_cli_disp_usage='usage: fraim dispatch PLAN (or check / prepare / collect / verify / accept / list)'

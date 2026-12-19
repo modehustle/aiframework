@@ -61,6 +61,7 @@ M_verbs_decide_no_file='没有 DECISIONS.md——先运行 fraim scaffold，再�
 M_verbs_decide_no_title='决策需要标题'
 M_verbs_decide_usage='决策正文从标准输入传入：  fraim decide "TITLE" <<'\''EOF'\'' … EOF'
 M_verbs_decide_empty='决策正文为空'
+M_verbs_decide_headings='决定的正文里不能有 # 或 ## 标题：每个标题都会被当成另一条决定。每次调用只写一条；### 可以'
 M_verbs_decide_ambiguous='“{title}”匹配到 {count} 条记录——请更具体一些：'
 M_verbs_decide_archive_failed='无法把被取代的记录移入归档'
 M_verbs_decide_moved='被取代的记录已移到 ai/archive/decisions_log.md：{title}'

@@ -61,6 +61,7 @@ M_verbs_decide_no_file='no hay DECISIONS.md — ejecuta antes fraim scaffold y l
 M_verbs_decide_no_title='la decisión necesita un título'
 M_verbs_decide_usage='el cuerpo de la decisión llega por stdin:  fraim decide "TÍTULO" <<'\''EOF'\'' … EOF'
 M_verbs_decide_empty='el cuerpo de la decisión está vacío'
+M_verbs_decide_headings='el cuerpo de la decisión no debe tener encabezados # ni ##: cada uno se leería como otra decisión. Una decisión por llamada; ### sí vale'
 M_verbs_decide_ambiguous='«{title}» coincide con {count} entradas — sé más concreto:'
 M_verbs_decide_archive_failed='no se pudo archivar la entrada sustituida'
 M_verbs_decide_moved='la entrada sustituida pasó a ai/archive/decisions_log.md: {title}'

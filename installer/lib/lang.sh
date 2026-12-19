@@ -26,8 +26,13 @@
 # Reads the text on stdin. Prints nothing and returns 0 for English; otherwise prints
 # «script|words SHARE SAMPLE» for the first failing unit — for every one with `all` — and
 # returns 1.
+#
+# A quote may run over a line break (the verbs wrap what they write), so what is left of a
+# unit after its lines are masked one by one is masked again as a whole. With `edge` as the
+# second argument the text is a piece of a diff: a quote may have opened above it or close
+# below it, on a line that did not change, so a lone « or » masks up to the edge.
 lang_measure() {
-    LC_ALL=C awk -v all="${1:-}" '
+    LC_ALL=C awk -v all="${1:-}" -v edge="${2:-}" '
         BEGIN {
             n = split("the of and is are were be been being it its this that these " \
                       "those with from not or which when what where who has have had " \
@@ -46,8 +51,46 @@ lang_measure() {
                       "de la en un se es lo", w, " ")
             for (i = 1; i <= n; i++) xx[w[i]] = 1
         }
-        # One unit is over: judge it.
-        function flush(  r) {
+        # Everything between the marks o and c, with the marks, out of s.
+        function unquote(s, o, c,   i, j, rest) {
+            while (i = index(s, o)) {
+                rest = substr(s, i + length(o)); j = index(rest, c)
+                if (!j) { if (edge != "") s = substr(s, 1, i - 1); break }
+                s = substr(s, 1, i - 1) " " substr(rest, j + length(c))
+            }
+            if (edge != "") while (j = index(s, c)) s = substr(s, j + length(c))
+            return s
+        }
+        function mask(s) {
+            gsub(/`[^`]*`/, " ", s)
+            gsub(/\302\253[^\302]*\302\273/, " ", s)
+            gsub(/\342\200\234[^\342]*\342\200\235/, " ", s)
+            gsub(/"[^"]*"/, " ", s)
+            return s
+        }
+        function foreign(s) {
+            return s ~ /[\316-\340][\200-\277]/ || s ~ /\341[\200-\267\274-\277][\200-\277]/ ||
+                   s ~ /[\343-\355][\200-\277][\200-\277]/
+        }
+        # One unit is over: count it and judge it.
+        function flush(  r, t, f, d, m, i, w) {
+            t = unquote(unit, "\302\253", "\302\273")
+            t = mask(unquote(t, "\342\200\234", "\342\200\235"))
+            unit = ""
+            # non-Latin letters: U+0380–U+0FFF, U+1000–U+1FFF except Latin Extended
+            # Additional (U+1E00–U+1EFF), U+3000–U+DFFF
+            f = gsub(/[\316-\340][\200-\277]+/, " ", t)
+            f += gsub(/\341[\200-\267\274-\277][\200-\277]/, " ", t)
+            f += gsub(/[\343-\355][\200-\277][\200-\277]/, " ", t)
+            # Latin with diacritics is Latin, and marks its word
+            d = gsub(/[\303-\311][\200-\277]/, "\177", t)
+            d += gsub(/\341[\270-\273][\200-\277]/, "\177", t)
+            uf = f; ul = d + gsub(/[A-Za-z]/, "&", t)
+            m = split(tolower(t), w, /[^a-z\177]+/)
+            for (i = 1; i <= m; i++) {
+                if (w[i] in en) uen++
+                else if (w[i] in xx || index(w[i], "\177")) ux++
+            }
             r = ""
             if (uf + ul > 0 && uf * 5 > uf + ul)
                 r = sprintf("script %d%% %s", int(uf * 100 / (uf + ul)), usample)
@@ -63,27 +106,10 @@ lang_measure() {
         {
             if (/^[ \t]*\|/ || /^#/ || /^[ \t]*([-*+]|[0-9]+[.)])[ \t]/) flush()
             if (ufirst == "") ufirst = $0
-            t = $0
             # quoted and code spans are not measured
-            gsub(/`[^`]*`/, " ", t)
-            gsub(/\302\253[^\302]*\302\273/, " ", t)
-            gsub(/\342\200\234[^\342]*\342\200\235/, " ", t)
-            gsub(/"[^"]*"/, " ", t)
-            # non-Latin letters: U+0380–U+0FFF, U+1000–U+1FFF except Latin Extended
-            # Additional (U+1E00–U+1EFF), U+3000–U+DFFF
-            f = gsub(/[\316-\340][\200-\277]+/, " ", t)
-            f += gsub(/\341[\200-\267\274-\277][\200-\277]/, " ", t)
-            f += gsub(/[\343-\355][\200-\277][\200-\277]/, " ", t)
-            # Latin with diacritics is Latin, and marks its word
-            d = gsub(/[\303-\311][\200-\277]/, "\177", t)
-            d += gsub(/\341[\270-\273][\200-\277]/, "\177", t)
-            uf += f; ul += d + gsub(/[A-Za-z]/, "&", t)
-            if (f > 0 && usample == "") usample = $0
-            m = split(tolower(t), w, /[^a-z\177]+/)
-            for (i = 1; i <= m; i++) {
-                if (w[i] in en) uen++
-                else if (w[i] in xx || index(w[i], "\177")) ux++
-            }
+            t = mask($0)
+            if (usample == "" && foreign(t)) usample = $0
+            unit = unit " " t
             if (/^[ \t]*\|/ || /^#/) flush()
         }
         END { flush(); exit nfail > 0 }
@@ -247,7 +273,7 @@ lang_pending_diff() {
 lang_scan_diff() {
     _sd_dir=$(mktemp -d) || return 0
     _sd_out=$(lang_extract "$_sd_dir" | while IFS="$(printf '\t')" read -r _sd_n _sd_p; do
-        _sd_r=$(lang_measure < "$_sd_dir/$_sd_n") || printf '%s\t%s\n' "$_sd_p" "$_sd_r"
+        _sd_r=$(lang_measure '' edge < "$_sd_dir/$_sd_n") || printf '%s\t%s\n' "$_sd_p" "$_sd_r"
     done)
     rm -rf "$_sd_dir"
     [ -z "$_sd_out" ] && return 0

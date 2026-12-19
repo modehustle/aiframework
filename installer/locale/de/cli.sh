@@ -187,6 +187,9 @@ M_cli_commit_usage='Aufruf: fraim commit KIND TEXT PATH... (Pfade sind Pflicht �
 M_cli_commit_err_kind='die Art muss ein einzelnes kleingeschriebenes Wort sein: task, deploy, onboard, archive…'
 M_cli_commit_err_no_git='hier gibt es kein git — ein Sicherungspunkt hätte keinen Ort'
 M_cli_commit_failed='der Commit ist fehlgeschlagen'
+M_cli_commit_err_path='diese Datei gibt es weder auf der Platte noch in git: {path}. Nichts wurde committet'
+M_cli_commit_err_ignored='git ignoriert diesen Pfad (.gitignore): {path}. Nichts wurde committet'
+M_cli_commit_nothing='nichts zu sichern: diese Pfade sind seit dem letzten Sicherungspunkt unverändert'
 
 # dispatch
 M_cli_disp_usage='Aufruf: fraim dispatch PLAN (oder check / prepare / collect / verify / accept / list)'

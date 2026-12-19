@@ -14,7 +14,9 @@ M_fnd_err_pitfall_line='lessons are added as a line: fraim pitfall "…"'
 M_fnd_err_no_file='no {file}'
 M_fnd_err_body_stdin='the section body comes on stdin: fraim arch "{section}" <<'\''EOF'\'' … EOF'
 M_fnd_err_body_empty='the section body is empty'
-M_fnd_err_body_headings='the section body must not have headings — one section per call'
+M_fnd_err_body_headings='the section body must not have # or ## headings — one section per call; ### subsections are fine'
+M_fnd_err_body_fence='a code block in the body is never closed — everything after it in the file would read as code'
+M_fnd_err_lock='another fraim command is writing into this project and has not finished: {path}. If nothing is running, delete that directory'
 M_fnd_err_section_exists='the section «{section}» already exists in {file} — without --new it is replaced'
 M_fnd_err_no_section='{file} has no section «{section}». There are:
 {list}
@@ -25,3 +27,5 @@ M_fnd_err_headings_touched='the edit touched other headings of {file} — nothin
 M_fnd_arch_added='{file} ← section «{section}» added'
 M_fnd_arch_replaced='{file} ← section «{section}» replaced'
 M_fnd_arch_unsaved='not saved yet: add {file} to your fraim commit'
+M_fnd_arch_dropped='subsections the new body no longer has: {list}'
+M_fnd_stub_done='{file}: nothing is left of the template, the «unfilled» mark is removed'

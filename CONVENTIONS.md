@@ -79,7 +79,3 @@
   `-D`, and only after checking its commit is an ancestor of where it was merged
 - Multi-line text passed to `awk -v` is fatal in BSD awk and older mawk ("newline in string") while
   gawk forgives it — the bug stays invisible on Linux; pass values through ENVIRON
-- The verbs rewrap the text they write (decide, arch) and can break a line inside «…»; the commit's
-  language check reads a diff line by line, so each half of the quote is no longer a quote and the
-  save point is refused as not English — met in cloak and lumo 2026-11-07; the fix belongs in the
-  wrapper (never break inside a quote) or in the check (quotes across lines)
