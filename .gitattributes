@@ -1,0 +1,4 @@
+# fraim — merged entry by entry (git config merge.fraim.driver, set by fraim init)
+/DECISIONS.md merge=fraim
+/CONVENTIONS.md merge=fraim
+/ai/archive/decisions_log.md merge=fraim

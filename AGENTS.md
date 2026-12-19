@@ -47,6 +47,7 @@ front of you into a task. The human speaks in words, not commands — recognise 
 | work on a specific task from the board | `/run-task` |
 | keep an open question without acting on it | `fraim backlog-new` after the human confirms / `fraim backlog` to review |
 | several tasks or projects from the board done at once, or work run in parallel | `/conductor` |
+| merge a branch, merge all open branches, or open a pull request | `/land` |
 | get back into the project after a break | `/orient` |
 | understand a behaviour nobody can explain, or check that something is feasible | `/investigate` |
 | bring the documents back in line with the code | `/prune` |
