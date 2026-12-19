@@ -71,6 +71,25 @@ for v in $USED; do
 done
 check "every fraim command in procedures exists in the CLI" "${UNKNOWN:-none}" "none"
 
+# macOS runs all of this with bash 3.2, which ends a $( … ) at the first unpaired bracket: a case
+# arm written `x)` inside a multi-line substitution is a syntax error there and nowhere else.
+sh32_arms() {
+    awk 'FNR == 1 { r = c = 0 }
+        /^[ \t]*#/ { next }
+        # Only a $( left open at the end of the line starts such a substitution.
+        !r { o = $0; n = gsub(/\(/, "", o) - gsub(/\)/, "", o)
+             if (n > 0 && /\$\(/ && /[ ;](do|then)$/) r = 1
+             next }
+        r && /^[ \t]*(done|fi)[^;]*\)/ { r = 0 }
+        r && /(^|[ ;])case .* in +[^( ]/ { print FILENAME ":" FNR; next }
+        r && /(^|[ ;])case .* in$/ { c = 1; next }
+        r && /esac/ { c = 0 }
+        r && c && /^[ \t]*[^( \t][^(]*\)/ { print FILENAME ":" FNR }' "$@"
+}
+printf 'a=$(x | while read -r y; do\n  case $y in\n    b) : ;;\n  esac\n  case $y in c) : ;; esac\ndone)\n' > "$SANDBOX/arms.sh"
+check "the bash 3.2 check sees an unpaired bracket" "$(sh32_arms "$SANDBOX/arms.sh" | wc -l | tr -d ' ')" "2"
+check "no case arm breaks bash 3.2 (macOS sh)" "$(sh32_arms "$REPO"/installer/bin/fraim "$REPO"/installer/lib/*.sh "$REPO"/installer/install.sh | tr '\n' ' ')" ""
+
 UNDOC=""
 HELP=$("$REPO/installer/bin/fraim" help 2>/dev/null)
 for v in $DISPATCH; do
@@ -2614,6 +2633,17 @@ check "workers run on the agent's own model" "$(printf '%s' "$OUT" | grep -c 'м
 check "dispatch --help is help, not a plan name" "$?" "0"
 
 
+
+# An update this machine's shell cannot read must not replace the one that works.
+UPR="$SANDBOX/upd-repo"; UPH="$SANDBOX/upd-home"; mkdir -p "$UPR/installer/bin" "$UPR/installer/lib"
+upg() { git -C "$UPR" -c user.name=t -c user.email=t@e "$@" >/dev/null 2>&1; }
+cp "$REPO/installer/install.sh" "$UPR/installer/"; printf '#!/bin/sh\necho works\n' > "$UPR/installer/bin/fraim"; echo 'a=1' > "$UPR/installer/lib/a.sh"
+chmod +x "$UPR/installer/bin/fraim"; git init -q -b main "$UPR"; upg add -A; upg commit -m good
+upinst() { FRAIM_REPO="$UPR" FRAIM_HOME="$UPH" FRAIM_BIN_DIR="$UPH/bin" sh "$REPO/installer/install.sh" >/dev/null 2>&1; }
+upinst; echo 'case x in' > "$UPR/installer/lib/a.sh"; upg commit -am broken
+upinst; check "an unreadable update leaves the working version" "$?$(cat "$UPH/src/installer/lib/a.sh")$("$UPH/bin/fraim")" "1a=1works"
+echo 'a=2' > "$UPR/installer/lib/a.sh"; upg commit -am fixed
+upinst; check "and the next good one arrives" "$?$(cat "$UPH/src/installer/lib/a.sh")" "0a=2"
 
 # ------------------------------------------------------------------ branches
 # The foundation merges by entry whoever runs the merge, so these tests call plain git: the

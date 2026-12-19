@@ -3,6 +3,23 @@
 > Newest on top. One entry per decision. Never rewrite history — supersede with a new
 > entry, or relocate stale entries to `ai/archive/decisions_log.md` via `/prune`.
 
+## 2026-12-19 — install.sh keeps the working version when this machine's shell cannot read the new one
+
+Context: an update reached a Mac with one `case` arm that bash 3.2, the `sh` of macOS, cannot parse
+inside `$( … )`. Every command died on loading the library, `fraim update` included, so no fix could
+arrive by the normal way.
+
+Decision: after fetching, `install.sh` runs `sh -n` over the CLI, its libraries and catalogs with
+the machine's own shell; if any file does not parse, it returns the source to the previous commit
+and says which file. The suite refuses unpaired `case` arms inside multi-line substitutions.
+
+Alternatives: test only on our side rejected — the shells in the field are not all known; checking
+by running `fraim version` rejected — it writes and reads state, while parsing is what breaks the
+whole CLI at once.
+
+Consequences: this catches syntax only, not behaviour. A machine already broken has to run the
+install command once by hand.
+
 ## 2026-12-19 — branches: the foundation merges by entry through a git merge driver; fraim recognises branches and does not own them
 
 Context: every new decision goes to the top of one file and every lesson to the bottom of one

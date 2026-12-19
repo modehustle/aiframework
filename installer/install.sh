@@ -29,6 +29,7 @@ if [ -d "$SRC/.git" ]; then
     # FRAIM_BRANCH=… sh install.sh — used to fetch the commits into FETCH_HEAD and then
     # fail on `checkout <branch>` with "pathspec did not match", on every machine that
     # already had fraim installed.
+    OLD=$(git -C "$SRC" rev-parse HEAD 2>/dev/null) || OLD=
     git -C "$SRC" fetch --quiet origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" ||
         die "не удалось получить ветку $BRANCH из $REPO"
     # --force because $SRC is our copy of the source tree, never the user's work: a stray
@@ -37,6 +38,15 @@ if [ -d "$SRC/.git" ]; then
     git -C "$SRC" checkout --quiet --force -B "$BRANCH" "refs/remotes/origin/$BRANCH" ||
         die "не удалось переключиться на $BRANCH"
     git -C "$SRC" reset --hard --quiet "refs/remotes/origin/$BRANCH"
+    # Can the shell of THIS machine read what has just arrived? macOS has bash 3.2 for its sh, and
+    # a file it cannot parse takes the whole CLI down, `fraim update` with it: then no fix can
+    # arrive either. Back to the version that worked, and say so.
+    for f in "$SRC/installer/bin/fraim" "$SRC"/installer/lib/*.sh "$SRC"/installer/locale/*/*.sh; do
+        [ -f "$f" ] || continue
+        sh -n "$f" 2>/dev/null && continue
+        [ -z "$OLD" ] || git -C "$SRC" reset --hard --quiet "$OLD"
+        die "новая версия не читается оболочкой этой машины (${f##*/}); оставлена прежняя. Сообщи об этом автору"
+    done
 else
     say "клонирую $REPO"
     rm -rf "$SRC"

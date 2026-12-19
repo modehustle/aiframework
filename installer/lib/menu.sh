@@ -726,9 +726,9 @@ ui_edit_cfg() {
             _ui_set=$(config_type "$_ui_k"); _ui_set=${_ui_set#enum:}
             _ui_items=$(printf '%s\n' "$_ui_set" | tr ',' '\n' | while read -r _ui_o; do
                 case $_ui_k:$_ui_o in
-                    updates:notify) _ui_lab=$(t cfg_val_notify) ;;
-                    updates:off)    _ui_lab=$(t cfg_val_updates_off) ;;
-                    *)              _ui_lab=$_ui_o ;;
+                    (updates:notify) _ui_lab=$(t cfg_val_notify) ;;
+                    (updates:off)    _ui_lab=$(t cfg_val_updates_off) ;;
+                    (*)              _ui_lab=$_ui_o ;;
                 esac
                 [ "$_ui_lab" = "$_ui_o" ] && _ui_hint= || _ui_hint=$_ui_o
                 printf '%s\t%s\t%s\n' "$_ui_o" "$_ui_lab" "$_ui_hint"

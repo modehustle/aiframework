@@ -241,7 +241,7 @@ merge_commit_guard() {
     _cg_op=$(br_busy "$_cg_root")
     _cg_left=$(br_unresolved "$_cg_root" | while IFS= read -r _cg_f; do
         for _cg_p in "$@"; do
-            case $_cg_f in "$_cg_p"|"$_cg_p"/*) continue 2 ;; esac
+            case $_cg_f in ("$_cg_p"|"$_cg_p"/*) continue 2 ;; esac
             [ "$_cg_p" != . ] || continue 2
         done
         printf '  %s\n' "$_cg_f"
